@@ -1,0 +1,667 @@
+[
+ {
+  "district":"Ciutat Vella",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Exempt: hotel\/other",
+  "listings":4,
+  "district_share_pct":0.1
+ },
+ {
+  "district":"Ciutat Vella",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Exempt: seasonal",
+  "listings":775,
+  "district_share_pct":24.1
+ },
+ {
+  "district":"Ciutat Vella",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"HUT tourist licence",
+  "listings":18,
+  "district_share_pct":0.6
+ },
+ {
+  "district":"Ciutat Vella",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":509,
+  "district_share_pct":15.8
+ },
+ {
+  "district":"Ciutat Vella",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Other registration",
+  "listings":158,
+  "district_share_pct":4.9
+ },
+ {
+  "district":"Ciutat Vella",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Exempt: hotel\/other",
+  "listings":140,
+  "district_share_pct":4.4
+ },
+ {
+  "district":"Ciutat Vella",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"HUT tourist licence",
+  "listings":843,
+  "district_share_pct":26.2
+ },
+ {
+  "district":"Ciutat Vella",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":348,
+  "district_share_pct":10.8
+ },
+ {
+  "district":"Ciutat Vella",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Other registration",
+  "listings":55,
+  "district_share_pct":1.7
+ },
+ {
+  "district":"Ciutat Vella",
+  "strategy":"Unknown min stay",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":368,
+  "district_share_pct":11.4
+ },
+ {
+  "district":"Eixample",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Exempt: hotel\/other",
+  "listings":1,
+  "district_share_pct":0.0
+ },
+ {
+  "district":"Eixample",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Exempt: seasonal",
+  "listings":775,
+  "district_share_pct":13.5
+ },
+ {
+  "district":"Eixample",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"HUT tourist licence",
+  "listings":27,
+  "district_share_pct":0.5
+ },
+ {
+  "district":"Eixample",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":558,
+  "district_share_pct":9.7
+ },
+ {
+  "district":"Eixample",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Other registration",
+  "listings":192,
+  "district_share_pct":3.3
+ },
+ {
+  "district":"Eixample",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Exempt: hotel\/other",
+  "listings":260,
+  "district_share_pct":4.5
+ },
+ {
+  "district":"Eixample",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"HUT tourist licence",
+  "listings":2436,
+  "district_share_pct":42.3
+ },
+ {
+  "district":"Eixample",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":530,
+  "district_share_pct":9.2
+ },
+ {
+  "district":"Eixample",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Other registration",
+  "listings":71,
+  "district_share_pct":1.2
+ },
+ {
+  "district":"Eixample",
+  "strategy":"Unknown min stay",
+  "licence_category":"HUT tourist licence",
+  "listings":4,
+  "district_share_pct":0.1
+ },
+ {
+  "district":"Eixample",
+  "strategy":"Unknown min stay",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":899,
+  "district_share_pct":15.6
+ },
+ {
+  "district":"Gràcia",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Exempt: hotel\/other",
+  "listings":1,
+  "district_share_pct":0.1
+ },
+ {
+  "district":"Gràcia",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Exempt: seasonal",
+  "listings":189,
+  "district_share_pct":14.3
+ },
+ {
+  "district":"Gràcia",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"HUT tourist licence",
+  "listings":2,
+  "district_share_pct":0.2
+ },
+ {
+  "district":"Gràcia",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":217,
+  "district_share_pct":16.4
+ },
+ {
+  "district":"Gràcia",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Other registration",
+  "listings":52,
+  "district_share_pct":3.9
+ },
+ {
+  "district":"Gràcia",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Exempt: hotel\/other",
+  "listings":16,
+  "district_share_pct":1.2
+ },
+ {
+  "district":"Gràcia",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"HUT tourist licence",
+  "listings":526,
+  "district_share_pct":39.8
+ },
+ {
+  "district":"Gràcia",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":142,
+  "district_share_pct":10.7
+ },
+ {
+  "district":"Gràcia",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Other registration",
+  "listings":13,
+  "district_share_pct":1.0
+ },
+ {
+  "district":"Gràcia",
+  "strategy":"Unknown min stay",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":165,
+  "district_share_pct":12.5
+ },
+ {
+  "district":"Horta-Guinardó",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Exempt: seasonal",
+  "listings":68,
+  "district_share_pct":20.9
+ },
+ {
+  "district":"Horta-Guinardó",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"HUT tourist licence",
+  "listings":4,
+  "district_share_pct":1.2
+ },
+ {
+  "district":"Horta-Guinardó",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":59,
+  "district_share_pct":18.1
+ },
+ {
+  "district":"Horta-Guinardó",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Other registration",
+  "listings":31,
+  "district_share_pct":9.5
+ },
+ {
+  "district":"Horta-Guinardó",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Exempt: hotel\/other",
+  "listings":2,
+  "district_share_pct":0.6
+ },
+ {
+  "district":"Horta-Guinardó",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"HUT tourist licence",
+  "listings":112,
+  "district_share_pct":34.4
+ },
+ {
+  "district":"Horta-Guinardó",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":42,
+  "district_share_pct":12.9
+ },
+ {
+  "district":"Horta-Guinardó",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Other registration",
+  "listings":1,
+  "district_share_pct":0.3
+ },
+ {
+  "district":"Horta-Guinardó",
+  "strategy":"Unknown min stay",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":7,
+  "district_share_pct":2.1
+ },
+ {
+  "district":"Les Corts",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Exempt: seasonal",
+  "listings":59,
+  "district_share_pct":18.7
+ },
+ {
+  "district":"Les Corts",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"HUT tourist licence",
+  "listings":2,
+  "district_share_pct":0.6
+ },
+ {
+  "district":"Les Corts",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":32,
+  "district_share_pct":10.1
+ },
+ {
+  "district":"Les Corts",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Other registration",
+  "listings":14,
+  "district_share_pct":4.4
+ },
+ {
+  "district":"Les Corts",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Exempt: hotel\/other",
+  "listings":9,
+  "district_share_pct":2.8
+ },
+ {
+  "district":"Les Corts",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"HUT tourist licence",
+  "listings":129,
+  "district_share_pct":40.8
+ },
+ {
+  "district":"Les Corts",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":37,
+  "district_share_pct":11.7
+ },
+ {
+  "district":"Les Corts",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Other registration",
+  "listings":2,
+  "district_share_pct":0.6
+ },
+ {
+  "district":"Les Corts",
+  "strategy":"Unknown min stay",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":32,
+  "district_share_pct":10.1
+ },
+ {
+  "district":"Nou Barris",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Exempt: hotel\/other",
+  "listings":2,
+  "district_share_pct":1.9
+ },
+ {
+  "district":"Nou Barris",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Exempt: seasonal",
+  "listings":29,
+  "district_share_pct":28.2
+ },
+ {
+  "district":"Nou Barris",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":23,
+  "district_share_pct":22.3
+ },
+ {
+  "district":"Nou Barris",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Other registration",
+  "listings":2,
+  "district_share_pct":1.9
+ },
+ {
+  "district":"Nou Barris",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"HUT tourist licence",
+  "listings":17,
+  "district_share_pct":16.5
+ },
+ {
+  "district":"Nou Barris",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":26,
+  "district_share_pct":25.2
+ },
+ {
+  "district":"Nou Barris",
+  "strategy":"Unknown min stay",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":4,
+  "district_share_pct":3.9
+ },
+ {
+  "district":"Sant Andreu",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Exempt: seasonal",
+  "listings":63,
+  "district_share_pct":30.9
+ },
+ {
+  "district":"Sant Andreu",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"HUT tourist licence",
+  "listings":1,
+  "district_share_pct":0.5
+ },
+ {
+  "district":"Sant Andreu",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":31,
+  "district_share_pct":15.2
+ },
+ {
+  "district":"Sant Andreu",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Other registration",
+  "listings":1,
+  "district_share_pct":0.5
+ },
+ {
+  "district":"Sant Andreu",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Exempt: hotel\/other",
+  "listings":4,
+  "district_share_pct":2.0
+ },
+ {
+  "district":"Sant Andreu",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"HUT tourist licence",
+  "listings":42,
+  "district_share_pct":20.6
+ },
+ {
+  "district":"Sant Andreu",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":41,
+  "district_share_pct":20.1
+ },
+ {
+  "district":"Sant Andreu",
+  "strategy":"Unknown min stay",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":21,
+  "district_share_pct":10.3
+ },
+ {
+  "district":"Sant Martí",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Exempt: seasonal",
+  "listings":234,
+  "district_share_pct":16.6
+ },
+ {
+  "district":"Sant Martí",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"HUT tourist licence",
+  "listings":7,
+  "district_share_pct":0.5
+ },
+ {
+  "district":"Sant Martí",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":197,
+  "district_share_pct":14.0
+ },
+ {
+  "district":"Sant Martí",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Other registration",
+  "listings":26,
+  "district_share_pct":1.8
+ },
+ {
+  "district":"Sant Martí",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Exempt: hotel\/other",
+  "listings":19,
+  "district_share_pct":1.4
+ },
+ {
+  "district":"Sant Martí",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"HUT tourist licence",
+  "listings":533,
+  "district_share_pct":37.9
+ },
+ {
+  "district":"Sant Martí",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":156,
+  "district_share_pct":11.1
+ },
+ {
+  "district":"Sant Martí",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Other registration",
+  "listings":8,
+  "district_share_pct":0.6
+ },
+ {
+  "district":"Sant Martí",
+  "strategy":"Unknown min stay",
+  "licence_category":"HUT tourist licence",
+  "listings":1,
+  "district_share_pct":0.1
+ },
+ {
+  "district":"Sant Martí",
+  "strategy":"Unknown min stay",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":226,
+  "district_share_pct":16.1
+ },
+ {
+  "district":"Sants-Montjuïc",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Exempt: hotel\/other",
+  "listings":1,
+  "district_share_pct":0.1
+ },
+ {
+  "district":"Sants-Montjuïc",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Exempt: seasonal",
+  "listings":201,
+  "district_share_pct":13.7
+ },
+ {
+  "district":"Sants-Montjuïc",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"HUT tourist licence",
+  "listings":19,
+  "district_share_pct":1.3
+ },
+ {
+  "district":"Sants-Montjuïc",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":157,
+  "district_share_pct":10.7
+ },
+ {
+  "district":"Sants-Montjuïc",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Other registration",
+  "listings":22,
+  "district_share_pct":1.5
+ },
+ {
+  "district":"Sants-Montjuïc",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Exempt: hotel\/other",
+  "listings":20,
+  "district_share_pct":1.4
+ },
+ {
+  "district":"Sants-Montjuïc",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"HUT tourist licence",
+  "listings":699,
+  "district_share_pct":47.7
+ },
+ {
+  "district":"Sants-Montjuïc",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":147,
+  "district_share_pct":10.0
+ },
+ {
+  "district":"Sants-Montjuïc",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Other registration",
+  "listings":29,
+  "district_share_pct":2.0
+ },
+ {
+  "district":"Sants-Montjuïc",
+  "strategy":"Unknown min stay",
+  "licence_category":"HUT tourist licence",
+  "listings":1,
+  "district_share_pct":0.1
+ },
+ {
+  "district":"Sants-Montjuïc",
+  "strategy":"Unknown min stay",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":168,
+  "district_share_pct":11.5
+ },
+ {
+  "district":"Sarrià-Sant Gervasi",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Exempt: seasonal",
+  "listings":287,
+  "district_share_pct":31.3
+ },
+ {
+  "district":"Sarrià-Sant Gervasi",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"HUT tourist licence",
+  "listings":1,
+  "district_share_pct":0.1
+ },
+ {
+  "district":"Sarrià-Sant Gervasi",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":110,
+  "district_share_pct":12.0
+ },
+ {
+  "district":"Sarrià-Sant Gervasi",
+  "strategy":"Mid-term (31+ nights)",
+  "licence_category":"Other registration",
+  "listings":92,
+  "district_share_pct":10.0
+ },
+ {
+  "district":"Sarrià-Sant Gervasi",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Exempt: hotel\/other",
+  "listings":38,
+  "district_share_pct":4.1
+ },
+ {
+  "district":"Sarrià-Sant Gervasi",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"HUT tourist licence",
+  "listings":178,
+  "district_share_pct":19.4
+ },
+ {
+  "district":"Sarrià-Sant Gervasi",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":56,
+  "district_share_pct":6.1
+ },
+ {
+  "district":"Sarrià-Sant Gervasi",
+  "strategy":"Short-term (<31 nights)",
+  "licence_category":"Other registration",
+  "listings":8,
+  "district_share_pct":0.9
+ },
+ {
+  "district":"Sarrià-Sant Gervasi",
+  "strategy":"Unknown min stay",
+  "licence_category":"Exempt: seasonal",
+  "listings":1,
+  "district_share_pct":0.1
+ },
+ {
+  "district":"Sarrià-Sant Gervasi",
+  "strategy":"Unknown min stay",
+  "licence_category":"Missing \/ Unlisted",
+  "listings":147,
+  "district_share_pct":16.0
+ }
+]

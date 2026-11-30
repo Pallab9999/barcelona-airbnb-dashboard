@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barcelona Airbnb Investment Monitor</title>
+<script src="https://cdn.jsdelivr.net/npm/vega@6.1.2"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-lite@6.4.1"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-embed@7.0.2"></script>
+<style>
+  :root {
+    --bg:#FBF9F1; --card:#FFFFFF; --ink:#161032; --muted:#4A4458;
+    --border-warm:#FFC53A; --border-control:#B26700; --border-tab:#C7C4CC;
+    --accent:#E06D06; --accent-2:#B26700; --shadow:0 2px 6px rgba(22,16,50,0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+                font-family: system-ui, -apple-system, "Segoe UI", sans-serif; overflow:hidden; }
+  .app { height:100vh; display:flex; flex-direction:column; padding:8px 14px 8px; gap:8px; }
+
+  /* Single unified top header bar: Title + View Dropdown | Filters | 3 KPIs */
+  .top-bar { display:grid; grid-template-columns: 2.2fr 0.95fr 0.95fr 0.85fr 0.85fr 0.85fr; gap:8px; flex-shrink:0; }
+  .top-bar.is-detail { grid-template-columns: 2.2fr 1fr 1fr 1fr; }
+  .title-card, .filter-card, .kpi-card, .card {
+    background:var(--card); border-radius:10px; box-shadow:var(--shadow);
+  }
+  .title-card { padding:5px 12px; border:3.5px solid var(--border-warm); display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .title-text h1 { font-size:15.5px; margin:0; font-weight:750; letter-spacing:-0.01em; color:var(--ink); line-height:1.15; }
+  .meta { font-size:10.5px; color:var(--muted); margin-top:2px; }
+  .view-switch { display:flex; flex-direction:column; gap:2px; flex-shrink:0; }
+  .view-switch label { font-size:9.5px; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:0.04em; }
+  .view-switch select { font:inherit; font-size:12px; font-weight:700; padding:4px 8px; border:2px solid var(--accent);
+                         border-radius:6px; background:#FFFCE8; color:var(--ink); cursor:pointer; }
+
+  .filter-card { padding:5px 10px; display:flex; flex-direction:column; justify-content:center; gap:2px;
+                  border:3.5px solid var(--border-control); }
+  .filter-card label { font-size:10px; font-weight:700; color:var(--accent-2); text-transform:uppercase; letter-spacing:0.04em; }
+  .filter-card select { font:inherit; font-size:12px; padding:3px 6px; border:1.5px solid var(--border-tab);
+                         border-radius:6px; background:#FAF7F2; color:var(--ink); cursor:pointer; }
+  .kpi-card { padding:5px 10px; display:flex; flex-direction:column; justify-content:center;
+               border:3.5px solid var(--border-warm); }
+  .kpi-label { font-size:10.5px; color:var(--muted); font-weight:600; }
+  .kpi-value { font-size:20px; font-weight:750; line-height:1.1; margin-top:1px; color:var(--ink); }
+  .kpi-sub { font-size:10px; color:var(--muted); }
+  .s2-only[hidden], .s1-only[hidden] { display:none !important; }
+
+  main { flex:1; min-height:0; }
+  section { height:100%; display:flex; flex-direction:column; gap:8px; }
+  section[hidden] { display:none; }
+
+  /* Screen 1: Row 2 (3 cards) | Row 3 (2 cards) */
+  .row2 { display:grid; grid-template-columns: 1fr 1.15fr 1fr; gap:8px; flex:1; min-height:0; }
+  .row3 { display:grid; grid-template-columns: 1.45fr 1fr; gap:8px; flex:1; min-height:0; }
+
+  .card { padding:6px 10px 6px; overflow:hidden; display:flex; flex-direction:column; align-items:stretch;
+           border:3.5px solid var(--border-warm); position:relative; min-height:0; min-width:0; }
+  .card-head { flex-shrink:0; margin-bottom:2px; padding-right:22px; position:relative; z-index:2; background:var(--card); }
+  .card-title { font-size:13px; font-weight:700; color:var(--ink); line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card-sub { font-size:10.5px; color:var(--muted); line-height:1.2; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  /* Crucial: position:absolute inset:0 + .chart-wrapper sizing guarantees SVG fits 100% inside flex slot */
+  .chart-slot { flex:1; min-height:0; min-width:0; position:relative; overflow:hidden; }
+  .chart-slot .vega-embed { position:absolute !important; inset:0; width:100%; height:100%; display:flex !important;
+                             align-items:center; justify-content:center; }
+  .chart-slot .chart-wrapper { width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+                                min-height:0; min-width:0; }
+  .chart-slot .vega-embed svg.marks { width:100% !important; height:100% !important; max-width:100% !important; max-height:100% !important; display:block; }
+  .card .vega-embed details { position:fixed; top:auto; display:none; }
+  .card:hover .vega-embed details { display:block; position:absolute; top:2px !important; right:2px !important; opacity:0.65; z-index:4; }
+
+  /* Screen 2: 2-column specialized split + compact takeaway strip */
+  .s2-grid { display:grid; grid-template-columns: 1fr 1fr; gap:8px; flex:1; min-height:0; }
+  .s2-left { display:grid; grid-template-rows: 1fr 1fr; gap:8px; min-height:0; }
+  .takeaways { display:grid; grid-template-columns: 1fr 1fr; gap:8px; flex-shrink:0; }
+  .note-box { background:var(--card); border:3.5px solid var(--border-warm);
+               border-radius:10px; padding:6px 12px; font-size:11px; color:var(--ink); line-height:1.3; box-shadow:var(--shadow); }
+  .note-box strong { color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top-bar" id="top-bar">
+    <div class="title-card">
+      <div class="title-text">
+        <h1>Barcelona Airbnb Investment Monitor</h1>
+        <div class="meta">Source: Inside Airbnb · Barcelona · Latest review: 18/09/2026 · 15 236 listings (15 032 in scope)</div>
+      </div>
+      <div class="view-switch">
+        <label for="screen-select">Dashboard Screen</label>
+        <select id="screen-select">
+          <option value="overview">1. Market Overview</option>
+          <option value="detail">2. 31-Night Strategy &amp; Licences</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="filter-card s1-only">
+      <label for="district-select">District</label>
+      <select id="district-select"><option value="All">All</option>
+<option value="Ciutat Vella">Ciutat Vella</option>
+<option value="Eixample">Eixample</option>
+<option value="Gràcia">Gràcia</option>
+<option value="Horta-Guinardó">Horta-Guinardó</option>
+<option value="Les Corts">Les Corts</option>
+<option value="Nou Barris">Nou Barris</option>
+<option value="Sant Andreu">Sant Andreu</option>
+<option value="Sant Martí">Sant Martí</option>
+<option value="Sants-Montjuïc">Sants-Montjuïc</option>
+<option value="Sarrià-Sant Gervasi">Sarrià-Sant Gervasi</option></select>
+    </div>
+    <div class="filter-card s1-only">
+      <label for="strategy-select">Rental Strategy</label>
+      <select id="strategy-select">
+        <option value="All">All strategies</option>
+        <option value="Short-term (&lt;31 nights)">Short-term (&lt;31 nights)</option>
+        <option value="Mid-term (31+ nights)">Mid-term (31+ nights)</option>
+      </select>
+    </div>
+
+    <div class="kpi-card s1-only">
+      <div class="kpi-label">Active Priced Listings</div>
+      <div class="kpi-value" id="kpi-active">8 923</div>
+      <div class="kpi-sub">reviewed 12m · 20–2,000 €</div>
+    </div>
+    <div class="kpi-card s1-only">
+      <div class="kpi-label">Median Nightly Price</div>
+      <div class="kpi-value" id="kpi-price">214 €</div>
+      <div class="kpi-sub">entire homes &amp; private rooms</div>
+    </div>
+    <div class="kpi-card s1-only">
+      <div class="kpi-label">Professional Hosts (6+)</div>
+      <div class="kpi-value" id="kpi-pro">59.1%</div>
+      <div class="kpi-sub">share of scope listings</div>
+    </div>
+
+    <div class="kpi-card s2-only" hidden>
+      <div class="kpi-label">Short-Term Entire Median</div>
+      <div class="kpi-value">270 €</div>
+      <div class="kpi-sub">&lt;31 nights · 22 median reviews</div>
+    </div>
+    <div class="kpi-card s2-only" hidden>
+      <div class="kpi-label">Mid-Term Entire Median</div>
+      <div class="kpi-value">101 €</div>
+      <div class="kpi-sub">31+ nights · 1 median review</div>
+    </div>
+    <div class="kpi-card s2-only" hidden>
+      <div class="kpi-label">Stay vs. Rate Correlation</div>
+      <div class="kpi-value">ρ = -0.69</div>
+      <div class="kpi-sub">Spearman on priced entire homes</div>
+    </div>
+  </header>
+
+  <main>
+    <section id="overview">
+      <div class="row2">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Eixample leads at 250 €/night</div><div class="card-sub">Tangerine ≥ city median (3 districts) · grey &lt; median (P1)</div></div>
+          <div class="chart-slot"><div id="price_bar"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Sweet spot: ≥214 € &amp; ≥20 rev (12m)</div><div class="card-sub">Gold zone = high price &amp; demand · size = listings (P2)</div></div>
+          <div class="chart-slot"><div id="price_demand"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Spatial clustering (8,923 active listings)</div><div class="card-sub">±150 m coordinates · click dot to highlight (P3)</div></div>
+          <div class="chart-slot"><div id="supply_map"></div></div>
+        </div>
+      </div>
+
+      <div class="row3">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Top: Eixample · Entire · Short-term (2,475)</div><div class="card-sub">5-step discrete intensity across 15,032 scope listings (P4)</div></div>
+          <div class="chart-slot"><div id="segment_heat"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Sarrià-Sant Gervasi: 71% pro (avg 59.1%)</div><div class="card-sub">Midnight ≥ 59.1% city average · grey &lt; average (P4)</div></div>
+          <div class="chart-slot"><div id="pro_lollipop"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="detail" hidden>
+      <div class="s2-grid">
+        <div class="s2-left">
+          <div class="card">
+            <div class="card-head"><div class="card-title">31-night cliff: 7,735 short vs. 5,253 mid-term</div><div class="card-sub">Scope listings with minimum_nights (excl. 2,044 unknown) (P5)</div></div>
+            <div class="chart-slot"><div id="min_nights_hist"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">HUT share: 49% (Sants-Montjuïc) to 16% (Nou Barris)</div><div class="card-sub">All 15,032 scope listings (5,455 missing visible) (P6)</div></div>
+            <div class="chart-slot"><div id="licence_stacked"></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Within-district price spread: ~221 € short vs. ~73 € mid-term</div><div class="card-sub">Box = IQR (25th–75th pct) · white tick = median · whiskers = 1.5×IQR (P5)</div></div>
+          <div class="chart-slot"><div id="price_boxplot"></div></div>
+        </div>
+      </div>
+      <div class="takeaways">
+        <div class="note-box">
+          <strong>Data transparency:</strong> 5 455 scope listings lack a visible licence (kept as <em>Missing / Unlisted</em>) and 2 044 omit <code>minimum_nights</code>. Mid-term stays generate fewer reviews per year, undercounting occupancy.
+        </div>
+        <div class="note-box">
+          <strong>Decision takeaway:</strong> Nightly rates drop steeply with minimum stay (<strong>ρ = -0.69</strong>). Without an existing <code>HUT</code> tourist licence, underwriting must use the lower <strong>31+ night seasonal</strong> rate band (Deep Midnight).
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const specs = {"price_bar": {"config": {"view": {"continuousWidth": 300, "continuousHeight": 300, "stroke": null}, "axis": {"labelColor": "#161032", "titleColor": "#4A4458", "gridColor": "#EFECE4", "domainColor": "#C7C4CC", "tickColor": "#C7C4CC", "labelFontSize": 10.5, "titleFontSize": 11, "titleFontWeight": 600, "titleLimit": 320, "labelLimit": 180}, "background": "transparent", "font": "system-ui, -apple-system, 'Segoe UI', sans-serif", "legend": {"labelColor": "#161032", "titleColor": "#4A4458", "labelFontSize": 10.5, "titleFontSize": 11}, "padding": {"top": 2, "left": 4, "right": 8, "bottom": 2}}, "layer": [{"mark": {"type": "bar", "cornerRadiusEnd": 4}, "encoding": {"color": {"condition": {"test": "datum.above_med", "value": "#E06D06"}, "value": "#C7C4CC"}, "opacity": {"condition": {"param": "district_sel", "value": 0.95, "empty": true}, "value": 0.22}, "tooltip": [{"field": "district", "title": "District", "type": "nominal"}, {"field": "median_price", "format": ".0f", "title": "Median price (€/night)", "type": "quantitative"}, {"field": "active_priced_listings", "format": ",", "title": "Active priced listings", "type": "quantitative"}], "x": {"field": "median_price", "scale": {"domainMin": 0, "nice": true}, "title": "Median nightly price (€)", "type": "quantitative"}, "y": {"field": "district", "sort": "-x", "title": null, "type": "nominal"}}, "name": "view_a10bf87d9f154e9e_0", "transform": [{"filter": "datum.strategy_filter == strategy_filter"}, {"filter": "district_filter == 'All' || datum.district == district_filter"}, {"calculate": "datum.median_price >= datum.city_median_price", "as": "above_med"}]}, {"mark": {"type": "text", "align": "left", "dx": 4, "fontSize": 10.5, "fontWeight": 600}, "encoding": {"color": {"condition": {"test": "datum.above_med", "value": "#161032"}, "value": "#4A4458"}, "text": {"field": "median_price", "format": ".0f", "type": "quantitative"}, "x": {"field": "median_price", "type": "quantitative"}, "y": {"field": "district", "sort": "-x", "type": "nominal"}}, "transform": [{"filter": "datum.strategy_filter == strategy_filter"}, {"filter": "district_filter == 'All' || datum.district == district_filter"}, {"calculate": "datum.median_price >= datum.city_median_price", "as": "above_med"}]}, {"mark": {"type": "rule", "color": "#7D7987", "strokeDash": [4, 3], "strokeWidth": 1.6}, "encoding": {"tooltip": [{"aggregate": "mean", "field": "city_median_price", "format": ".0f", "title": "City median (€/night)", "type": "quantitative"}], "x": {"aggregate": "mean", "field": "city_median_price", "type": "quantitative"}}, "transform": [{"filter": "datum.strategy_filter == strategy_filter"}, {"filter": "district_filter == 'All' || datum.district == district_filter"}, {"calculate": "datum.median_price >= datum.city_median_price", "as": "above_med"}]}], "data": {"url": "data/district_overview.json"}, "height": 205, "params": [{"name": "district_filter", "value": "All"}, {"name": "strategy_filter", "value": "All"}, {"name": "district_sel", "select": {"type": "point", "clear": "dblclick", "fields": ["district"], "on": "click"}, "views": ["view_a10bf87d9f154e9e_0"]}], "width": 300, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json"}, "price_demand": {"config": {"view": {"continuousWidth": 300, "continuousHeight": 300, "stroke": null}, "axis": {"labelColor": "#161032", "titleColor": "#4A4458", "gridColor": "#EFECE4", "domainColor": "#C7C4CC", "tickColor": "#C7C4CC", "labelFontSize": 10.5, "titleFontSize": 11, "titleFontWeight": 600, "titleLimit": 320, "labelLimit": 180}, "background": "transparent", "font": "system-ui, -apple-system, 'Segoe UI', sans-serif", "legend": {"labelColor": "#161032", "titleColor": "#4A4458", "labelFontSize": 10.5, "titleFontSize": 11}, "padding": {"top": 2, "left": 4, "right": 8, "bottom": 2}}, "layer": [{"mark": {"type": "rect", "fill": "#FFFCE0", "opacity": 0.75, "stroke": "#FFC53A", "strokeDash": [3, 3]}, "encoding": {"x": {"field": "x0", "scale": {"padding": 10, "zero": false}, "type": "quantitative"}, "x2": {"field": "x_end"}, "y": {"field": "y0", "scale": {"domain": [0, 33], "nice": false}, "type": "quantitative"}, "y2": {"field": "y_end"}}, "transform": [{"filter": "datum.strategy_filter == strategy_filter"}, {"filter": "district_filter == 'All' || datum.district == district_filter"}, {"calculate": "datum.median_price >= datum.city_median_price && datum.median_reviews_12m >= datum.city_median_reviews_12m", "as": "sweet_spot"}, {"aggregate": [{"op": "mean", "field": "city_median_price", "as": "x0"}, {"op": "mean", "field": "city_median_reviews_12m", "as": "y0"}, {"op": "max", "field": "median_price", "as": "xmax"}, {"op": "max", "field": "median_reviews_12m", "as": "ymax"}]}, {"calculate": "datum.xmax * 1.12", "as": "x_end"}, {"calculate": "datum.ymax * 1.14", "as": "y_end"}]}, {"mark": {"type": "rule", "color": "#7D7987", "strokeDash": [4, 3]}, "encoding": {"x": {"aggregate": "mean", "field": "city_median_price", "type": "quantitative"}}, "transform": [{"filter": "datum.strategy_filter == strategy_filter"}, {"filter": "district_filter == 'All' || datum.district == district_filter"}, {"calculate": "datum.median_price >= datum.city_median_price && datum.median_reviews_12m >= datum.city_median_reviews_12m", "as": "sweet_spot"}]}, {"mark": {"type": "rule", "color": "#7D7987", "strokeDash": [4, 3]}, "encoding": {"y": {"aggregate": "mean", "field": "city_median_reviews_12m", "type": "quantitative"}}, "transform": [{"filter": "datum.strategy_filter == strategy_filter"}, {"filter": "district_filter == 'All' || datum.district == district_filter"}, {"calculate": "datum.median_price >= datum.city_median_price && datum.median_reviews_12m >= datum.city_median_reviews_12m", "as": "sweet_spot"}]}, {"mark": {"type": "circle", "stroke": "#FFFFFF", "strokeWidth": 1.3}, "encoding": {"color": {"condition": {"test": "datum.sweet_spot", "value": "#E06D06"}, "value": "#C7C4CC"}, "opacity": {"condition": {"param": "district_sel", "value": 0.92, "empty": true}, "value": 0.22}, "size": {"field": "active_priced_listings", "legend": null, "scale": {"range": [70, 880]}, "type": "quantitative"}, "tooltip": [{"field": "district", "title": "District", "type": "nominal"}, {"field": "median_price", "format": ".0f", "title": "Median €/night", "type": "quantitative"}, {"field": "median_reviews_12m", "format": ".0f", "title": "Median reviews 12m", "type": "quantitative"}, {"field": "active_priced_listings", "format": ",", "title": "Active priced listings", "type": "quantitative"}], "x": {"field": "median_price", "scale": {"padding": 10, "zero": false}, "title": "Median price (€/night)", "type": "quantitative"}, "y": {"field": "median_reviews_12m", "scale": {"domain": [0, 33], "nice": false}, "title": "Median reviews (12m)", "type": "quantitative"}}, "name": "view_2f256b8723351d26_3", "transform": [{"filter": "datum.strategy_filter == strategy_filter"}, {"filter": "district_filter == 'All' || datum.district == district_filter"}, {"calculate": "datum.median_price >= datum.city_median_price && datum.median_reviews_12m >= datum.city_median_reviews_12m", "as": "sweet_spot"}]}, {"mark": {"type": "text", "dy": -11, "fontSize": 9.5, "fontWeight": 600}, "encoding": {"color": {"condition": {"test": "datum.sweet_spot", "value": "#161032"}, "value": "#4A4458"}, "opacity": {"condition": {"param": "district_sel", "value": 1.0, "empty": true}, "value": 0.25}, "text": {"field": "district", "type": "nominal"}, "x": {"field": "median_price", "type": "quantitative"}, "y": {"field": "median_reviews_12m", "type": "quantitative"}}, "transform": [{"filter": "datum.strategy_filter == strategy_filter"}, {"filter": "district_filter == 'All' || datum.district == district_filter"}, {"calculate": "datum.median_price >= datum.city_median_price && datum.median_reviews_12m >= datum.city_median_reviews_12m", "as": "sweet_spot"}, {"filter": "datum.district != 'Sant Martí' && datum.district != 'Nou Barris' && datum.district != 'Sants-Montjuïc'"}]}, {"mark": {"type": "text", "dy": 13, "fontSize": 9.5, "fontWeight": 600}, "encoding": {"color": {"condition": {"test": "datum.sweet_spot", "value": "#161032"}, "value": "#4A4458"}, "opacity": {"condition": {"param": "district_sel", "value": 1.0, "empty": true}, "value": 0.25}, "text": {"field": "district", "type": "nominal"}, "x": {"field": "median_price", "type": "quantitative"}, "y": {"field": "median_reviews_12m", "type": "quantitative"}}, "transform": [{"filter": "datum.strategy_filter == strategy_filter"}, {"filter": "district_filter == 'All' || datum.district == district_filter"}, {"calculate": "datum.median_price >= datum.city_median_price && datum.median_reviews_12m >= datum.city_median_reviews_12m", "as": "sweet_spot"}, {"filter": "datum.district == 'Sant Martí' || datum.district == 'Nou Barris'"}]}, {"mark": {"type": "text", "align": "right", "dx": -9, "dy": 3, "fontSize": 9.5, "fontWeight": 600}, "encoding": {"color": {"value": "#4A4458"}, "opacity": {"condition": {"param": "district_sel", "value": 1.0, "empty": true}, "value": 0.25}, "text": {"field": "district", "type": "nominal"}, "x": {"field": "median_price", "type": "quantitative"}, "y": {"field": "median_reviews_12m", "type": "quantitative"}}, "transform": [{"filter": "datum.strategy_filter == strategy_filter"}, {"filter": "district_filter == 'All' || datum.district == district_filter"}, {"calculate": "datum.median_price >= datum.city_median_price && datum.median_reviews_12m >= datum.city_median_reviews_12m", "as": "sweet_spot"}, {"filter": "datum.district == 'Sants-Montjuïc'"}]}], "data": {"url": "data/district_overview.json"}, "height": 205, "params": [{"name": "district_filter", "value": "All"}, {"name": "strategy_filter", "value": "All"}, {"name": "district_sel", "select": {"type": "point", "clear": "dblclick", "fields": ["district"], "on": "click"}, "views": ["view_2f256b8723351d26_3"]}], "width": 360, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json"}, "supply_map": {"config": {"view": {"continuousWidth": 300, "continuousHeight": 300, "fill": "#FAF8EE", "stroke": "#FFC53A"}, "axis": {"labelColor": "#161032", "titleColor": "#4A4458", "gridColor": "#EFECE4", "domainColor": "#C7C4CC", "tickColor": "#C7C4CC", "labelFontSize": 10.5, "titleFontSize": 11, "titleFontWeight": 600, "titleLimit": 320, "labelLimit": 180}, "background": "transparent", "font": "system-ui, -apple-system, 'Segoe UI', sans-serif", "legend": {"labelColor": "#161032", "titleColor": "#4A4458", "labelFontSize": 10.5, "titleFontSize": 11}, "padding": {"top": 2, "left": 4, "right": 8, "bottom": 2}}, "data": {"url": "data/map_listings.json"}, "mark": {"type": "circle", "size": 7}, "encoding": {"color": {"field": "strategy", "legend": {"fillColor": "#FFFFFF", "orient": "top-left", "padding": 4, "strokeColor": "#FFC53A", "title": null}, "scale": {"domain": ["Short-term (<31 nights)", "Mid-term (31+ nights)", "Unknown min stay"], "range": ["#E06D06", "#161032", "#B26700"]}, "type": "nominal"}, "latitude": {"field": "lat", "type": "quantitative"}, "longitude": {"field": "lon", "type": "quantitative"}, "opacity": {"condition": {"param": "district_sel", "value": 0.7, "empty": true}, "value": 0.06}, "tooltip": [{"field": "district", "title": "District", "type": "nominal"}, {"field": "barri", "title": "Neighbourhood", "type": "nominal"}, {"field": "room_type", "title": "Room type", "type": "nominal"}, {"field": "strategy", "title": "Strategy", "type": "nominal"}, {"field": "price", "format": ",", "title": "€/night", "type": "quantitative"}, {"field": "reviews_12m", "format": ",", "title": "Reviews 12m", "type": "quantitative"}]}, "height": 215, "params": [{"name": "district_filter", "value": "All"}, {"name": "strategy_filter", "value": "All"}, {"name": "district_sel", "select": {"type": "point", "clear": "dblclick", "fields": ["district"], "on": "click"}}], "projection": {"type": "mercator"}, "transform": [{"filter": "district_filter == 'All' || datum.district == district_filter"}, {"filter": "strategy_filter == 'All' || datum.strategy == strategy_filter"}], "width": 340, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json"}, "segment_heat": {"config": {"view": {"continuousWidth": 300, "continuousHeight": 300, "stroke": null}, "axis": {"labelColor": "#161032", "titleColor": "#4A4458", "gridColor": "#EFECE4", "domainColor": "#C7C4CC", "tickColor": "#C7C4CC", "labelFontSize": 10.5, "titleFontSize": 11, "titleFontWeight": 600, "titleLimit": 320, "labelLimit": 180}, "background": "transparent", "font": "system-ui, -apple-system, 'Segoe UI', sans-serif", "legend": {"labelColor": "#161032", "titleColor": "#4A4458", "labelFontSize": 10.5, "titleFontSize": 11}, "padding": {"top": 2, "left": 4, "right": 8, "bottom": 2}}, "layer": [{"mark": {"type": "rect", "cornerRadius": 3, "stroke": "#FFFFFF", "strokeWidth": 1.5}, "encoding": {"color": {"field": "listings", "legend": null, "scale": {"domain": [0, 2500], "range": ["#FFFEE6", "#FAFF81", "#FFC53A", "#E06D06", "#161032"], "type": "quantize"}, "type": "quantitative"}, "opacity": {"condition": {"param": "district_sel", "value": 1.0, "empty": true}, "value": 0.22}, "tooltip": [{"field": "district", "title": "District", "type": "nominal"}, {"field": "segment", "title": "Segment", "type": "nominal"}, {"field": "listings", "format": ",", "title": "Scope listings", "type": "quantitative"}, {"field": "district_share_pct", "format": ".1f", "title": "Share of district (%)", "type": "quantitative"}], "x": {"axis": {"labelAngle": 0}, "field": "segment", "sort": ["Entire · Short-term", "Entire · Mid-term", "Private · Short-term", "Private · Mid-term", "Unknown min stay"], "title": null, "type": "nominal"}, "y": {"field": "district", "sort": {"field": "listings", "op": "sum", "order": "descending"}, "title": null, "type": "nominal"}}, "name": "view_fea01c67c0a97650_0", "transform": [{"filter": "district_filter == 'All' || datum.district == district_filter"}, {"filter": "strategy_filter == 'All' || datum.strategy == strategy_filter"}]}, {"mark": {"type": "text", "fontSize": 10.5, "fontWeight": "bold"}, "encoding": {"color": {"condition": {"test": "datum.listings >= 2000", "value": "#FFFFFF"}, "value": "#161032"}, "text": {"field": "listings", "format": ",", "type": "quantitative"}, "x": {"field": "segment", "sort": ["Entire · Short-term", "Entire · Mid-term", "Private · Short-term", "Private · Mid-term", "Unknown min stay"], "type": "nominal"}, "y": {"field": "district", "sort": {"field": "listings", "op": "sum", "order": "descending"}, "type": "nominal"}}, "transform": [{"filter": "district_filter == 'All' || datum.district == district_filter"}, {"filter": "strategy_filter == 'All' || datum.strategy == strategy_filter"}]}], "data": {"url": "data/segment_matrix.json"}, "height": 205, "params": [{"name": "district_filter", "value": "All"}, {"name": "strategy_filter", "value": "All"}, {"name": "district_sel", "select": {"type": "point", "clear": "dblclick", "fields": ["district"], "on": "click"}, "views": ["view_fea01c67c0a97650_0"]}], "width": 640, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json"}, "pro_lollipop": {"config": {"view": {"continuousWidth": 300, "continuousHeight": 300, "stroke": null}, "axis": {"labelColor": "#161032", "titleColor": "#4A4458", "gridColor": "#EFECE4", "domainColor": "#C7C4CC", "tickColor": "#C7C4CC", "labelFontSize": 10.5, "titleFontSize": 11, "titleFontWeight": 600, "titleLimit": 320, "labelLimit": 180}, "background": "transparent", "font": "system-ui, -apple-system, 'Segoe UI', sans-serif", "legend": {"labelColor": "#161032", "titleColor": "#4A4458", "labelFontSize": 10.5, "titleFontSize": 11}, "padding": {"top": 2, "left": 4, "right": 8, "bottom": 2}}, "layer": [{"mark": {"type": "bar", "height": 2.5}, "encoding": {"color": {"condition": {"test": "datum.above_avg", "value": "#161032"}, "value": "#C7C4CC"}, "opacity": {"condition": {"param": "district_sel", "value": 0.9, "empty": true}, "value": 0.22}, "x": {"axis": {"tickCount": 5}, "field": "pro_share_pct", "scale": {"domain": [0, 100], "nice": false, "padding": 12}, "title": "Professional hosts (6+ listings, %)", "type": "quantitative"}, "y": {"field": "district", "sort": {"field": "pro_share_pct", "order": "descending"}, "title": null, "type": "nominal"}}, "transform": [{"filter": "datum.strategy_filter == strategy_filter"}, {"filter": "district_filter == 'All' || datum.district == district_filter"}, {"calculate": "datum.pro_share_pct >= datum.city_pro_share_pct", "as": "above_avg"}]}, {"mark": {"type": "rule", "color": "#7D7987", "strokeDash": [4, 3], "strokeWidth": 1.6}, "encoding": {"tooltip": [{"aggregate": "mean", "field": "city_pro_share_pct", "format": ".1f", "title": "City average (%)", "type": "quantitative"}], "x": {"aggregate": "mean", "field": "city_pro_share_pct", "type": "quantitative"}}, "transform": [{"filter": "datum.strategy_filter == strategy_filter"}, {"filter": "district_filter == 'All' || datum.district == district_filter"}, {"calculate": "datum.pro_share_pct >= datum.city_pro_share_pct", "as": "above_avg"}]}, {"mark": {"type": "circle"}, "encoding": {"color": {"condition": {"test": "datum.above_avg", "value": "#161032"}, "value": "#C7C4CC"}, "opacity": {"condition": {"param": "district_sel", "value": 1.0, "empty": true}, "value": 0.25}, "size": {"condition": {"test": "datum.above_avg", "value": 115}, "value": 65}, "tooltip": [{"field": "district", "title": "District", "type": "nominal"}, {"field": "pro_share_pct", "format": ".1f", "title": "Professional host share (%)", "type": "quantitative"}, {"field": "pro_listings", "format": ",", "title": "Pro listings", "type": "quantitative"}, {"field": "total_scope_listings", "format": ",", "title": "Total scope listings", "type": "quantitative"}], "x": {"field": "pro_share_pct", "scale": {"domain": [0, 100], "nice": false, "padding": 12}, "type": "quantitative"}, "y": {"field": "district", "sort": {"field": "pro_share_pct", "order": "descending"}, "title": null, "type": "nominal"}}, "name": "view_5893573cb3354717_2", "transform": [{"filter": "datum.strategy_filter == strategy_filter"}, {"filter": "district_filter == 'All' || datum.district == district_filter"}, {"calculate": "datum.pro_share_pct >= datum.city_pro_share_pct", "as": "above_avg"}]}, {"mark": {"type": "text", "align": "left", "dx": 9, "fontSize": 10, "fontWeight": 600}, "encoding": {"color": {"condition": {"test": "datum.above_avg", "value": "#161032"}, "value": "#4A4458"}, "text": {"field": "pro_share_pct", "format": ".0f", "type": "quantitative"}, "x": {"field": "pro_share_pct", "type": "quantitative"}, "y": {"field": "district", "sort": {"field": "pro_share_pct", "order": "descending"}, "type": "nominal"}}, "transform": [{"filter": "datum.strategy_filter == strategy_filter"}, {"filter": "district_filter == 'All' || datum.district == district_filter"}, {"calculate": "datum.pro_share_pct >= datum.city_pro_share_pct", "as": "above_avg"}]}], "data": {"url": "data/district_overview.json"}, "height": 205, "params": [{"name": "district_filter", "value": "All"}, {"name": "strategy_filter", "value": "All"}, {"name": "district_sel", "select": {"type": "point", "clear": "dblclick", "fields": ["district"], "on": "click"}, "views": ["view_5893573cb3354717_2"]}], "width": 380, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json"}, "min_nights_hist": {"config": {"view": {"continuousWidth": 300, "continuousHeight": 300, "stroke": null}, "axis": {"labelColor": "#161032", "titleColor": "#4A4458", "gridColor": "#EFECE4", "domainColor": "#C7C4CC", "tickColor": "#C7C4CC", "labelFontSize": 10.5, "titleFontSize": 11, "titleFontWeight": 600, "titleLimit": 320, "labelLimit": 180}, "background": "transparent", "font": "system-ui, -apple-system, 'Segoe UI', sans-serif", "legend": {"labelColor": "#161032", "titleColor": "#4A4458", "labelFontSize": 10.5, "titleFontSize": 11}, "padding": {"top": 2, "left": 4, "right": 8, "bottom": 2}}, "layer": [{"mark": {"type": "bar", "width": 11}, "encoding": {"color": {"field": "strategy", "legend": {"direction": "horizontal", "orient": "top", "title": null}, "scale": {"domain": ["Short-term (<31 nights)", "Mid-term (31+ nights)"], "range": ["#E06D06", "#161032"]}, "type": "nominal"}, "tooltip": [{"field": "bin_label", "title": "Min nights", "type": "nominal"}, {"field": "strategy", "title": "Strategy", "type": "nominal"}, {"field": "listings", "format": ",", "title": "Listings", "type": "quantitative"}], "x": {"axis": {"tickMinStep": 5}, "field": "min_nights_capped", "scale": {"domain": [0.5, 35.5], "nice": false, "padding": 10}, "title": "Minimum stay required (nights, 35 = 35+)", "type": "quantitative"}, "y": {"field": "listings", "scale": {"zero": true}, "title": "Listings", "type": "quantitative"}}}, {"mark": {"type": "rule", "color": "#B26700", "strokeDash": [4, 3], "strokeWidth": 1.8}, "encoding": {"x": {"datum": 30.5}}}, {"mark": {"type": "text", "align": "right", "color": "#B26700", "dx": -6, "fontSize": 11, "fontWeight": "bold", "y": 14}, "encoding": {"text": {"value": "31-night cliff →"}, "x": {"datum": 30.5}}}], "data": {"url": "data/min_nights_hist.json"}, "height": 175, "width": 520, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json"}, "price_boxplot": {"config": {"view": {"continuousWidth": 300, "continuousHeight": 300, "stroke": null}, "axis": {"labelColor": "#161032", "titleColor": "#4A4458", "gridColor": "#EFECE4", "domainColor": "#C7C4CC", "tickColor": "#C7C4CC", "labelFontSize": 10.5, "titleFontSize": 11, "titleFontWeight": 600, "titleLimit": 320, "labelLimit": 180}, "background": "transparent", "font": "system-ui, -apple-system, 'Segoe UI', sans-serif", "legend": {"labelColor": "#161032", "titleColor": "#4A4458", "labelFontSize": 10.5, "titleFontSize": 11}, "padding": {"top": 2, "left": 4, "right": 8, "bottom": 2}}, "layer": [{"mark": {"type": "rule", "color": "#7D7987", "strokeWidth": 1.3}, "encoding": {"x": {"field": "whisker_low", "scale": {"zero": true}, "title": "Nightly price (€/night, active 20–2,000 €)", "type": "quantitative"}, "x2": {"field": "whisker_high"}, "y": {"field": "district", "sort": {"field": "median", "op": "max", "order": "descending"}, "title": null, "type": "nominal"}, "yOffset": {"field": "strategy", "type": "nominal"}}}, {"mark": {"type": "bar", "cornerRadius": 2, "height": 9}, "encoding": {"color": {"field": "strategy", "legend": {"direction": "horizontal", "orient": "top", "title": null}, "scale": {"domain": ["Short-term (<31 nights)", "Mid-term (31+ nights)"], "range": ["#E06D06", "#161032"]}, "type": "nominal"}, "tooltip": [{"field": "district", "title": "District", "type": "nominal"}, {"field": "strategy", "title": "Strategy", "type": "nominal"}, {"field": "n", "format": ",", "title": "Active priced n", "type": "quantitative"}, {"field": "q1", "format": ".0f", "title": "25th pct (€)", "type": "quantitative"}, {"field": "median", "format": ".0f", "title": "Median (€)", "type": "quantitative"}, {"field": "q3", "format": ".0f", "title": "75th pct (€)", "type": "quantitative"}, {"field": "whisker_high", "format": ".0f", "title": "Upper whisker (€)", "type": "quantitative"}], "x": {"field": "q1", "type": "quantitative"}, "x2": {"field": "q3"}, "y": {"field": "district", "sort": {"field": "median", "op": "max", "order": "descending"}, "type": "nominal"}, "yOffset": {"field": "strategy", "type": "nominal"}}}, {"mark": {"type": "tick", "color": "#FFFFFF", "size": 9, "thickness": 2.2}, "encoding": {"x": {"field": "median", "type": "quantitative"}, "y": {"field": "district", "sort": {"field": "median", "op": "max", "order": "descending"}, "type": "nominal"}, "yOffset": {"field": "strategy", "type": "nominal"}}}], "data": {"url": "data/price_boxplot_stats.json"}, "height": 415, "width": 500, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json"}, "licence_stacked": {"config": {"view": {"continuousWidth": 300, "continuousHeight": 300, "stroke": null}, "axis": {"labelColor": "#161032", "titleColor": "#4A4458", "gridColor": "#EFECE4", "domainColor": "#C7C4CC", "tickColor": "#C7C4CC", "labelFontSize": 10.5, "titleFontSize": 11, "titleFontWeight": 600, "titleLimit": 320, "labelLimit": 180}, "background": "transparent", "font": "system-ui, -apple-system, 'Segoe UI', sans-serif", "legend": {"labelColor": "#161032", "titleColor": "#4A4458", "labelFontSize": 10.5, "titleFontSize": 11}, "padding": {"top": 2, "left": 4, "right": 8, "bottom": 2}}, "data": {"url": "data/licence_mix.json"}, "mark": {"type": "bar"}, "encoding": {"color": {"field": "licence_category", "legend": {"columns": 5, "labelFontSize": 10, "orient": "bottom", "symbolSize": 70, "title": null}, "scale": {"domain": ["HUT tourist licence", "Exempt: seasonal", "Exempt: hotel/other", "Other registration", "Missing / Unlisted"], "range": ["#161032", "#E06D06", "#FAFF81", "#FFC53A", "#7D7987"]}, "type": "nominal"}, "order": {"field": "lic_order", "type": "quantitative"}, "tooltip": [{"field": "district", "title": "District", "type": "nominal"}, {"field": "licence_category", "title": "Licence status", "type": "nominal"}, {"field": "listings", "format": ",", "title": "Listings", "type": "quantitative"}, {"field": "share", "format": ".1%", "title": "Share", "type": "quantitative"}], "x": {"axis": {"format": "%"}, "field": "share", "stack": "normalize", "title": "Share of scope listings (0–100%)", "type": "quantitative"}, "y": {"field": "district", "sort": {"field": "hut_share", "op": "max", "order": "descending"}, "title": null, "type": "nominal"}}, "height": 175, "transform": [{"aggregate": [{"op": "sum", "field": "listings", "as": "listings"}], "groupby": ["district", "licence_category"]}, {"joinaggregate": [{"op": "sum", "field": "listings", "as": "total"}], "groupby": ["district"]}, {"calculate": "datum.listings / datum.total", "as": "share"}, {"calculate": "indexof([\"HUT tourist licence\", \"Exempt: seasonal\", \"Exempt: hotel/other\", \"Other registration\", \"Missing / Unlisted\"], datum.licence_category)", "as": "lic_order"}, {"calculate": "datum.licence_category == 'HUT tourist licence' ? datum.share : 0", "as": "hut_val"}, {"joinaggregate": [{"op": "max", "field": "hut_val", "as": "hut_share"}], "groupby": ["district"]}], "width": 520, "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json"}};
+const kpiLookup = {"All|All": {"active_priced": 8923, "median_price": 214.0, "pro_share": 59.1, "total_scope": 15032}, "Ciutat Vella|All": {"active_priced": 1712, "median_price": 135.0, "pro_share": 53.9, "total_scope": 3218}, "Eixample|All": {"active_priced": 3653, "median_price": 250.0, "pro_share": 67.3, "total_scope": 5753}, "Gràcia|All": {"active_priced": 828, "median_price": 216.5, "pro_share": 57.5, "total_scope": 1323}, "Horta-Guinardó|All": {"active_priced": 169, "median_price": 173.0, "pro_share": 36.2, "total_scope": 326}, "Les Corts|All": {"active_priced": 202, "median_price": 196.0, "pro_share": 66.8, "total_scope": 316}, "Nou Barris|All": {"active_priced": 41, "median_price": 92.0, "pro_share": 24.3, "total_scope": 103}, "Sant Andreu|All": {"active_priced": 90, "median_price": 101.5, "pro_share": 45.1, "total_scope": 204}, "Sant Martí|All": {"active_priced": 886, "median_price": 218.0, "pro_share": 48.8, "total_scope": 1407}, "Sants-Montjuïc|All": {"active_priced": 922, "median_price": 196.0, "pro_share": 50.1, "total_scope": 1464}, "Sarrià-Sant Gervasi|All": {"active_priced": 420, "median_price": 195.5, "pro_share": 71.1, "total_scope": 918}, "All|Short-term (<31 nights)": {"active_priced": 5339, "median_price": 246.0, "pro_share": 54.1, "total_scope": 7735}, "Ciutat Vella|Short-term (<31 nights)": {"active_priced": 805, "median_price": 205.0, "pro_share": 50.6, "total_scope": 1386}, "Eixample|Short-term (<31 nights)": {"active_priced": 2329, "median_price": 276.0, "pro_share": 60.6, "total_scope": 3297}, "Gràcia|Short-term (<31 nights)": {"active_priced": 539, "median_price": 236.0, "pro_share": 51.8, "total_scope": 697}, "Horta-Guinardó|Short-term (<31 nights)": {"active_priced": 101, "median_price": 225.0, "pro_share": 38.9, "total_scope": 157}, "Les Corts|Short-term (<31 nights)": {"active_priced": 135, "median_price": 217.0, "pro_share": 62.7, "total_scope": 177}, "Nou Barris|Short-term (<31 nights)": {"active_priced": 19, "median_price": 115.0, "pro_share": 25.6, "total_scope": 43}, "Sant Andreu|Short-term (<31 nights)": {"active_priced": 44, "median_price": 184.0, "pro_share": 24.1, "total_scope": 87}, "Sant Martí|Short-term (<31 nights)": {"active_priced": 524, "median_price": 252.5, "pro_share": 42.3, "total_scope": 716}, "Sants-Montjuïc|Short-term (<31 nights)": {"active_priced": 641, "median_price": 212.0, "pro_share": 51.7, "total_scope": 895}, "Sarrià-Sant Gervasi|Short-term (<31 nights)": {"active_priced": 202, "median_price": 226.0, "pro_share": 54.6, "total_scope": 280}, "All|Mid-term (31+ nights)": {"active_priced": 1753, "median_price": 77.0, "pro_share": 59.9, "total_scope": 5253}, "Ciutat Vella|Mid-term (31+ nights)": {"active_priced": 598, "median_price": 76.0, "pro_share": 53.5, "total_scope": 1464}, "Eixample|Mid-term (31+ nights)": {"active_priced": 493, "median_price": 83.0, "pro_share": 73.0, "total_scope": 1553}, "Gràcia|Mid-term (31+ nights)": {"active_priced": 133, "median_price": 85.0, "pro_share": 58.6, "total_scope": 461}, "Horta-Guinardó|Mid-term (31+ nights)": {"active_priced": 61, "median_price": 69.0, "pro_share": 32.1, "total_scope": 162}, "Les Corts|Mid-term (31+ nights)": {"active_priced": 37, "median_price": 77.0, "pro_share": 70.1, "total_scope": 107}, "Nou Barris|Mid-term (31+ nights)": {"active_priced": 18, "median_price": 55.5, "pro_share": 25.0, "total_scope": 56}, "Sant Andreu|Mid-term (31+ nights)": {"active_priced": 28, "median_price": 70.5, "pro_share": 58.3, "total_scope": 96}, "Sant Martí|Mid-term (31+ nights)": {"active_priced": 154, "median_price": 89.0, "pro_share": 45.9, "total_scope": 464}, "Sants-Montjuïc|Mid-term (31+ nights)": {"active_priced": 144, "median_price": 69.0, "pro_share": 38.0, "total_scope": 400}, "Sarrià-Sant Gervasi|Mid-term (31+ nights)": {"active_priced": 87, "median_price": 68.0, "pro_share": 81.4, "total_scope": 490}};
+const options = { actions: { export: true, source: false, compiled: false, editor: false }, renderer: "svg", formatLocale: {"decimal": ".", "thousands": " ", "grouping": [3], "currency": ["", " \u20ac"]} };
+const screen1Views = {};
+const screen1Keys = ["price_bar", "price_demand", "supply_map", "segment_heat", "pro_lollipop"];
+
+for (const [id, spec] of Object.entries(specs)) {
+  vegaEmbed("#" + id, spec, options).then(res => {
+    if (screen1Keys.includes(id)) screen1Views[id] = res.view;
+    const svg = document.querySelector("#" + id + " svg.marks");
+    if (svg) svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+  });
+}
+
+function formatSpace(n) {
+  return n == null ? "—" : Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+}
+
+function applyFilters() {
+  const d = document.getElementById("district-select").value;
+  const s = document.getElementById("strategy-select").value;
+  const row = kpiLookup[d + "|" + s];
+  document.getElementById("kpi-active").textContent = row ? formatSpace(row.active_priced) : "—";
+  document.getElementById("kpi-price").textContent = (row && row.median_price != null) ? Math.round(row.median_price) + " €" : "—";
+  document.getElementById("kpi-pro").textContent = (row && row.pro_share != null) ? row.pro_share.toFixed(1) + "%" : "—";
+
+  for (const view of Object.values(screen1Views)) {
+    view.signal("district_filter", d).signal("strategy_filter", s).runAsync();
+  }
+}
+
+function switchScreen(screenId) {
+  const isDetail = screenId === "detail";
+  document.getElementById("top-bar").classList.toggle("is-detail", isDetail);
+  document.querySelectorAll(".s1-only").forEach(el => el.hidden = isDetail);
+  document.querySelectorAll(".s2-only").forEach(el => el.hidden = !isDetail);
+  document.querySelectorAll("main section").forEach(sec => sec.hidden = sec.id !== screenId);
+  document.getElementById("screen-select").value = screenId;
+  window.dispatchEvent(new Event("resize"));
+}
+
+document.getElementById("district-select").addEventListener("change", applyFilters);
+document.getElementById("strategy-select").addEventListener("change", applyFilters);
+document.getElementById("screen-select").addEventListener("change", e => switchScreen(e.target.value));
+
+const params = new URLSearchParams(location.search);
+if (params.has("district")) document.getElementById("district-select").value = params.get("district");
+if (params.has("strategy")) document.getElementById("strategy-select").value = params.get("strategy");
+if (params.has("district") || params.has("strategy")) {
+  setTimeout(applyFilters, 600);
+}
+if (location.hash === "#detail" || params.get("screen") === "detail") switchScreen("detail");
+</script>
+</body>
+</html>
