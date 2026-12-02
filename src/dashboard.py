@@ -265,7 +265,7 @@ def chart_supply_map(
             sort=[alt.SortField("strategy")],
             as_=["theta1", "theta2"],
         )
-        .mark_arc(innerRadius=0, radius2=0, stroke="#FFFFFF", strokeWidth=1.0)
+        .mark_arc(innerRadius=0, stroke="#FFFFFF", strokeWidth=1.0)
         .encode(
             longitude="lon:Q",
             latitude="lat:Q",
@@ -279,7 +279,7 @@ def chart_supply_map(
             ),
             opacity=alt.condition(district_sel, alt.value(0.95), alt.value(0.22)),
         )
-        .add_params(district_filter, strategy_filter, district_sel)
+        .add_params(district_filter, strategy_filter)
     )
 
     hover = (
@@ -307,7 +307,7 @@ def chart_supply_map(
                 alt.Tooltip("unknown_stay:Q", title="Unknown min stay", format=","),
             ],
         )
-        .add_params(district_filter, strategy_filter, district_sel)
+        .add_params(district_sel)
     )
     chart = (bg + pies + hover).project(type="mercator").properties(width=390, height=265)
     return chart, title, legend
