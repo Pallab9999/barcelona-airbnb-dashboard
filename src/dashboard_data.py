@@ -128,6 +128,27 @@ def map_listings(listings: pd.DataFrame) -> pd.DataFrame:
     }).reset_index(drop=True)
 
 
+def district_pie_map(listings: pd.DataFrame) -> pd.DataFrame:
+    """District centroids & strategy counts for Screen 1 pie-bubble map (P3, R8)."""
+    scope = listings[listings["in_investment_scope"]]
+    centroids = (
+        scope.groupby("neighbourhood_group", sort=True)[["longitude", "latitude"]]
+        .median()
+        .round(4)
+        .rename(columns={"longitude": "lon", "latitude": "lat"})
+    )
+    grouped = (
+        scope.groupby(["neighbourhood_group", "strategy"], sort=True)
+        .size()
+        .rename("listings")
+        .reset_index()
+        .rename(columns={"neighbourhood_group": "district"})
+    )
+    grouped["total_listings"] = grouped.groupby("district")["listings"].transform("sum")
+    grouped["share_pct"] = (grouped["listings"] / grouped["total_listings"] * 100).round(1)
+    return grouped.merge(centroids, left_on="district", right_index=True, how="left").reset_index(drop=True)
+
+
 def min_nights_hist(listings: pd.DataFrame) -> pd.DataFrame:
     """Discrete minimum_nights distribution (1–35+) proving the 31-night cliff (Screen 2, P5)."""
     sub = listings[listings["in_investment_scope"] & listings["minimum_nights"].notna()].copy()
@@ -203,6 +224,7 @@ def build_tables(listings: pd.DataFrame) -> dict[str, pd.DataFrame]:
         "district_overview": district_ov_df,
         "segment_matrix": segment_matrix(listings),
         "map_listings": map_listings(listings),
+        "district_pie_map": district_pie_map(listings),
         "min_nights_hist": min_nights_hist(listings),
         "price_boxplot_stats": price_boxplot_stats(listings),
         "licence_mix": licence_mix(listings),

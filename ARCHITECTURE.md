@@ -44,7 +44,7 @@ processed/listings.parquet (15,236 unique listings, 25 columns)
 | --- | --- | --- |
 | `src/pipeline.py` | Reconstructs multi-line/quoted CSV records, applies explicit dtypes, computes derived columns (`strategy`, `licence_category`, `host_scale`, `active`, `in_investment_scope`, `valid_price`), writes `processed/listings.parquet`, invokes `build_dashboard()` | Does not drop rows with missing `license` or `last_review`; does not hardcode KPI figures; does not build Altair specs |
 | `src/exploration.py` | Pure read-only profiling and check functions (`profile_fields`, `check_segmentation`, `check_geography`, `describe_price_and_demand`) returning DataFrames/dicts | Does not mutate `listings.parquet` or write dashboard files |
-| `src/dashboard_data.py` | Computes the 6 compact tables (`district_strategy_summary`, `segment_matrix`, `map_listings`, `min_nights_hist`, `price_boxplot_stats`, `licence_mix`) and writes `dashboard/data/*.json` | Does not generate HTML/Vega-Lite specs or alter raw data |
+| `src/dashboard_data.py` | Computes the compact pre-aggregated tables (`district_strategy_summary`, `kpi_summary`, `district_overview`, `segment_matrix`, `map_listings`, `district_pie_map`, `min_nights_hist`, `price_boxplot_stats`, `licence_mix`) and writes `dashboard/data/*.json` | Does not generate HTML/Vega-Lite specs or alter raw data |
 | `src/dashboard.py` | Builds the 8 Vega-Altair chart specs referencing `data/*.json` via `alt.UrlData`, formats KPIs/titles from computed tables, and writes the 2-frame no-scroll `dashboard/index.html` | Does not embed full-dataset raw rows inline; does not compute aggregations that belong in `dashboard_data.py` |
 
 ## 4. Dependencies

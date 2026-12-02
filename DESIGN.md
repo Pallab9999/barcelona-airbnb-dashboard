@@ -28,7 +28,7 @@ The same formats apply consistently to KPI tiles, chart titles, axes, direct lab
 
 - **Library:** Vega-Altair rendered as SVG (`vega 6.1.2`, `vega-lite 6.4.1`, `vega-embed 7.0.2`). Actions menu (`Export PNG / SVG`) enabled cleanly on hover/menu for analyst memo workflow, or kept unobtrusive.
 - **Typeface:** `system-ui, -apple-system, "Segoe UI", sans-serif` everywhere; minimum `11 px` labels.
-- **Theme:** Warm cream canvas `#FBF9F1` with crisp `#FFFFFF` cards framed by prominent `3.5px` colored borders (`#FFC53A` Marigold for title, KPIs, charts, and takeaway boxes; `#B26700` Deep Copper for interactive filter controls), `10px` radius, and subtle shadow (`0 2px 6px rgba(22,16,50,0.08)`). Primary ink `#161032`, secondary ink `#5E596A`, gridlines `#EFECE4`, axis lines `#C7C4CC`.
+- **Theme:** Warm cream canvas `#FBF9F1` with crisp `#FFFFFF` cards framed by prominent `3.5px` Marigold (`#FFC53A`) borders across title, filter controls, KPIs, charts, and takeaway boxes, `10px` radius, and subtle shadow (`0 2px 6px rgba(22,16,50,0.08)`). All dropdowns (`Dashboard Screen`, `District`, `Rental Strategy`) share a uniform neutral grey style (`#F1EFF4` / `#C7C4CC`). Primary ink `#161032`, secondary ink `#5E596A`, gridlines `#EFECE4`, axis lines `#C7C4CC`.
 - **Color (Team-selected Coolors palette `161032-faff81-ffc53a-e06d06-b26700` mapped by perceptual function per `05b`):**
   - **Palette anchors:** Deep Midnight `#161032`, Lemon `#FAFF81`, Marigold `#FFC53A`, Burnt Tangerine `#E06D06`, Deep Copper `#B26700`, paired with neutral grey `#C7C4CC` / `#9A96A1` for context.
   - **Strategy / Primary:** Short-term (`<31` nights) & primary focal highlights = Burnt Tangerine `#E06D06`; Mid-term (`31+` nights) = Deep Midnight `#161032` (high luminance/hue contrast); Unknown min stay = Deep Copper `#B26700`.
@@ -39,7 +39,7 @@ The same formats apply consistently to KPI tiles, chart titles, axes, direct lab
   - Bar and histogram axes start strictly at zero (`0`).
   - Line/dot/box/scatter views clearly show units, medians, and reference lines.
   - Direct data labels on bars, heatmap cells, and lollipops so color is never the sole information cue.
-- **Titles:** Short, conclusion-first titles computed dynamically from the data where appropriate (never hand-typed fake numbers); subtitles state the metric, scope, and question (`P…`).
+- **Titles & Legends:** Short, descriptive chart titles naming what the chart shows (not a pre-computed result or conclusion); no subtitle prose above charts — instead, every color-coded chart displays a compact inline color legend directly below its title.
 - **Tooltips:** Every mark has a formatted tooltip showing category, metric with unit, and listing count (`n`).
 
 ## Adopted Dashboard Design Rules
@@ -155,7 +155,7 @@ Both screens share a compact top navigation header (`Barcelona Airbnb Investment
 | **Row 1 Right** | Headline numbers | **3 KPI Cards**: `Active Scope Listings`, `Median Price (€/night)`, `Professional Host % (6+)` | Pre-attentive orientation before scanning charts | Establishes scale, price benchmark, and competitive dominance |
 | **Row 2 Left** | Price ranking | **1. Sorted Horizontal Bar Chart** (`Median €/night` by District + dashed city median rule) | Position/length on a common zero baseline = highest perceptual accuracy; horizontal accommodates Catalan names | Answers **P1**: identifies top-pricing districts at a glance |
 | **Row 2 Mid** | Price vs. demand | **2. Bubble Scatter Plot** (`Median €/night` vs. `Median 12m Reviews` by District, bubble size = active listings + quadrant median lines) | Encodes two continuous variables simultaneously to expose high-price / low-demand traps | Answers **P2**: spots upper-right sweet-spot districts |
-| **Row 2 Right** | Spatial footprint | **3. Georeferenced Dot Map** (`longitude`, `latitude` Mercator projection in a matched square-ish card, colored by `Strategy`) | Barcelona's ~1:1 bounding box fits a compact card edge-to-edge without wasted horizontal whitespace | Answers **P3**: pinpoints dense clusters vs. outer districts |
+| **Row 2 Right** | Spatial footprint | **3. District Pie-Bubble Map** (Barcelona district boundary GeoJSON behind district-level pie-chart bubbles sized by scope listings and sliced by `Short-term` vs. `Mid-term` + `Unknown min stay`) | District polygons provide immediate geographic context while pie-bubbles prevent dot overplotting and compare volume + strategy mix at a glance | Answers **P3**: pinpoints district supply volume and short/mid-term split across the city |
 | **Row 3 Left (wide)** | Segment matrix | **4. Annotated Heatmap Matrix** (`District × (Room Type + Strategy)` with horizontal labels, exact counts inside cells & 5-step quantized palette ramp) | Wide lower-left card fits all 5 segment labels horizontally with zero rotation/cramping | Answers **P4**: shows how supply splits across `Entire/Private × Short/Mid-term` |
 | **Row 3 Right** | Competition benchmark | **5. Cleveland Lollipop / Dot Chart** (`Professional 6+ Host Share %` by District vs. dashed city scope average `59.1%`) | Clean dot-and-stem encoding distinguishes competition benchmarking visually from Row 2's bar chart | Answers **P4**: warns where professional operators dominate |
 
@@ -169,7 +169,7 @@ Both screens share a compact top navigation header (`Barcelona Airbnb Investment
 | **Bottom Strip (2 concise cards)** | **2 Short Takeaway Callouts** (max 2 bullets each, no long prose) | Mirrors best-practice analytical transparency (data gaps + non-causal limits) | Documents `Unknown min stay` (`1,691` priced entire homes) and why 31+ stays have fewer reviews |
 
 ### Chart-Type Overlap Check
-- **Screen 1 uses:** `Sorted Horizontal Bar`, `Bubble Scatter`, `Annotated Heatmap Matrix`, `Georeferenced Dot Map`, `Cleveland Lollipop Chart`.
+- **Screen 1 uses:** `Sorted Horizontal Bar`, `Bubble Scatter`, `Annotated Heatmap Matrix`, `District Pie-Bubble Map`, `Cleveland Lollipop Chart`.
 - **Screen 2 uses:** `Discrete Spike Histogram`, `Box Plot`, `100% Normalized Stacked Bar`.
 - **Overlap:** **0 chart types shared** between Screen 1 and Screen 2.
 
@@ -179,7 +179,9 @@ Both screens share a compact top navigation header (`Barcelona Airbnb Investment
 | --- | --- | --- |
 | `district_strategy_summary.json` | `district`, `strategy`, `active_listings`, `total_scope_listings`, `median_price`, `median_reviews_12m`, `pro_share_pct` | Screen 1 KPIs, Horizontal Bar, Bubble Scatter, Lollipop Chart |
 | `segment_matrix.json` | `district`, `segment` (`Entire · Short-term`, `Entire · Mid-term`, `Private · Short-term`, `Private · Mid-term`, `Unknown min stay`), `listings`, `share_pct` | Screen 1 Annotated Heatmap Matrix |
-| `map_listings.json` | `district`, `barri`, `lon`, `lat`, `strategy`, `room_type`, `price`, `reviews_12m`, `licence_category` (active scope listings, compact spatial table) | Screen 1 Georeferenced Dot Map |
+| `district_pie_map.json` | `district`, `lon`, `lat`, `strategy`, `listings`, `total_listings`, `share_pct` (district centroids + strategy breakdown for pie-bubble map) | Screen 1 District Pie-Bubble Map |
+| `barcelona_districts.json` | GeoJSON FeatureCollection of Barcelona's 10 official district boundaries | Screen 1 District Pie-Bubble Map background |
+| `map_listings.json` | `district`, `barri`, `lon`, `lat`, `strategy`, `room_type`, `price`, `reviews_12m` (active scope listings, compact spatial table) | Pre-aggregated spatial table |
 | `min_nights_hist.json` | `min_nights_capped` (`1..35+`), `strategy`, `listings` | Screen 2 Spike Histogram |
 | `price_boxplot_stats.json` | `district`, `strategy`, `n`, `min`, `q1`, `median`, `q3`, `whisker_low`, `whisker_high` (pre-computed IQR stats for active entire/private homes) | Screen 2 Box Plot |
 | `licence_mix.json` | `district`, `strategy`, `licence_category`, `listings`, `share_pct` | Screen 2 100% Normalized Stacked Bar |

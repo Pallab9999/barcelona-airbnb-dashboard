@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import html
 import json
+import math
 from pathlib import Path
 
 import altair as alt
@@ -63,6 +64,31 @@ CHART_CONFIG = {
 }
 
 
+def _legend_swatch(color: str, label: str, shape: str = "square", border: str = "") -> str:
+    """Renders a compact inline HTML legend item for a card header."""
+    b = f"border:1px solid {border};" if border else ""
+    if shape == "circle":
+        style = f"width:9px;height:9px;border-radius:50%;background:{color};{b}"
+    elif shape == "dashed":
+        style = f"width:14px;height:0;border-top:2px dashed {color};"
+    elif shape == "tick":
+        style = f"width:2px;height:10px;background:{color};"
+    else:
+        style = f"width:9px;height:9px;border-radius:2px;background:{color};{b}"
+    return (
+        f'<span class="leg-item"><span class="leg-mark" style="{style}"></span>'
+        f"<span>{html.escape(label)}</span></span>"
+    )
+
+
+def _legend_ramp(colors: list[str], label: str) -> str:
+    """Renders a discrete 5-step color ramp legend."""
+    boxes = "".join(
+        f'<span class="leg-step" style="background:{c};"></span>' for c in colors
+    )
+    return f'<span class="leg-item"><span class="leg-ramp">{boxes}</span><span>{html.escape(label)}</span></span>'
+
+
 def _url(name: str) -> alt.UrlData:
     """Loads pre-aggregated chart data by relative URL (R8)."""
     return alt.UrlData(DATA_URL.format(name=name))
@@ -85,11 +111,12 @@ def chart_price_by_district(
     district_sel: alt.Parameter,
 ) -> tuple[alt.LayerChart, str, str]:
     """Screen 1 Chart 1: Sorted Horizontal Bar with grey context + warm focal highlight (G5.7, P1)."""
-    all_rows = overview_df[overview_df["strategy_filter"] == "All"].sort_values("median_price", ascending=False)
-    top = all_rows.iloc[0]
-    above_cnt = int((all_rows["median_price"] >= all_rows["city_median_price"].iloc[0]).sum())
-    title = f"{top['district']} leads at {top['median_price']:.0f} €/night"
-    subtitle = f"Tangerine ≥ city median ({above_cnt} districts) · grey < median (P1)"
+    title = "Median Nightly Price by District"
+    legend = (
+        _legend_swatch(TANGERINE, "≥ city median")
+        + _legend_swatch(GREY_CTX, "< city median")
+        + _legend_swatch(STONE, "City median", shape="dashed")
+    )
 
     base = (
         alt.Chart(_url("district_overview"))
@@ -119,7 +146,7 @@ def chart_price_by_district(
         x="mean(city_median_price):Q",
         tooltip=[alt.Tooltip("mean(city_median_price):Q", title="City median (€/night)", format=".0f")],
     )
-    return (bars + labels + city_rule).properties(width=300, height=205), title, subtitle
+    return (bars + labels + city_rule).properties(width=300, height=205), title, legend
 
 
 def chart_price_vs_demand(
@@ -129,11 +156,12 @@ def chart_price_vs_demand(
     district_sel: alt.Parameter,
 ) -> tuple[alt.LayerChart, str, str]:
     """Screen 1 Chart 2: Bubble Scatter with sweet-spot enclosure & non-overlapping labels (G5.7, G6.5, P2)."""
-    all_rows = overview_df[overview_df["strategy_filter"] == "All"]
-    city_p = all_rows["city_median_price"].iloc[0]
-    city_r = all_rows["city_median_reviews_12m"].iloc[0]
-    title = f"Sweet spot: ≥{city_p:.0f} € & ≥{city_r:.0f} rev (12m)"
-    subtitle = "Gold zone = high price & demand · size = listings (P2)"
+    title = "Price vs. 12-Month Review Demand"
+    legend = (
+        _legend_swatch(TANGERINE, "Sweet spot (high price & demand)", shape="circle")
+        + _legend_swatch(GREY_CTX, "Other districts", shape="circle")
+        + _legend_swatch("transparent", "Size = listings", shape="circle", border=STONE)
+    )
 
     base = (
         alt.Chart(_url("district_overview"))
@@ -204,46 +232,64 @@ def chart_price_vs_demand(
 
     return (sweet_zone + x_rule + y_rule + bubbles + labels_above + labels_below + labels_left).properties(
         width=360, height=205
-    ), title, subtitle
+    ), title, legend
 
 
 def chart_supply_map(
-    map_df: pd.DataFrame,
+    pie_df: pd.DataFrame,
     district_filter: alt.Parameter,
     strategy_filter: alt.Parameter,
     district_sel: alt.Parameter,
-) -> tuple[alt.Chart, str, str]:
-    """Screen 1 Chart 3: Square-fit Georeferenced Dot Map colored by rental strategy (P3)."""
-    title = f"Spatial clustering ({len(map_df):,} active listings)"
-    subtitle = "±150 m coordinates · click dot to highlight (P3)"
-    chart = (
-        alt.Chart(_url("map_listings"))
+) -> tuple[alt.LayerChart, str, str]:
+    """Screen 1 Chart 3: District Pie-Bubble Map over Barcelona district boundaries (P3)."""
+    title = "Supply & Rental Strategy by District"
+    legend = (
+        _legend_swatch(TANGERINE, "Short-term (<31n)", shape="circle")
+        + _legend_swatch(MIDNIGHT, "Mid-term (31+n)", shape="circle")
+        + _legend_swatch(COPPER, "Unknown stay", shape="circle")
+        + _legend_swatch("transparent", "Size = apartments", shape="circle", border=STONE)
+    )
+    bg = alt.Chart(
+        alt.UrlData(DATA_URL.format(name="barcelona_districts"), format={"type": "json", "property": "features"})
+    ).mark_geoshape(fill="#F3EFE4", stroke="#9A96A1", strokeWidth=1.0)
+
+    pies = (
+        alt.Chart(_url("district_pie_map"))
         .transform_filter("district_filter == 'All' || datum.district == district_filter")
         .transform_filter("strategy_filter == 'All' || datum.strategy == strategy_filter")
-        .mark_circle(size=7)
+        .transform_joinaggregate(active_total="sum(listings)", groupby=["district"])
+        .transform_calculate(share="datum.listings / datum.active_total")
+        .transform_stack(
+            stack="share",
+            groupby=["district"],
+            sort=[alt.SortField("strategy")],
+            as_=["theta1", "theta2"],
+        )
+        .mark_arc(stroke="#FFFFFF", strokeWidth=1.2)
         .encode(
             longitude="lon:Q",
             latitude="lat:Q",
+            theta=alt.Theta("theta1:Q", scale=alt.Scale(domain=[0, 1], range=[0, 2 * math.pi])),
+            theta2="theta2:Q",
+            radius=alt.Radius("active_total:Q", scale=alt.Scale(type="sqrt", domain=[0, 6000], range=[9, 34])),
             color=alt.Color(
                 "strategy:N",
                 scale=alt.Scale(domain=STRATEGY_DOMAIN, range=STRATEGY_RANGE),
-                legend=alt.Legend(title=None, orient="top-left", fillColor="#FFFFFF", padding=4, strokeColor=MARIGOLD),
+                legend=None,
             ),
-            opacity=alt.condition(district_sel, alt.value(0.70), alt.value(0.06)),
+            opacity=alt.condition(district_sel, alt.value(0.92), alt.value(0.22)),
             tooltip=[
                 alt.Tooltip("district:N", title="District"),
-                alt.Tooltip("barri:N", title="Neighbourhood"),
-                alt.Tooltip("room_type:N", title="Room type"),
                 alt.Tooltip("strategy:N", title="Strategy"),
-                alt.Tooltip("price:Q", title="€/night", format=","),
-                alt.Tooltip("reviews_12m:Q", title="Reviews 12m", format=","),
+                alt.Tooltip("listings:Q", title="Apartments (slice)", format=","),
+                alt.Tooltip("active_total:Q", title="Total district apartments", format=","),
+                alt.Tooltip("share:Q", title="District share", format=".1%"),
             ],
         )
         .add_params(district_filter, strategy_filter, district_sel)
-        .project(type="mercator")
-        .properties(width=340, height=215)
     )
-    return chart, title, subtitle
+    chart = (bg + pies).project(type="mercator").properties(width=340, height=215)
+    return chart, title, legend
 
 
 def chart_segment_heatmap(
@@ -253,9 +299,8 @@ def chart_segment_heatmap(
     district_sel: alt.Parameter,
 ) -> tuple[alt.LayerChart, str, str]:
     """Screen 1 Chart 4: Discrete 5-step quantized Heatmap Matrix (Weber's Law Rule 1, P4)."""
-    top_cell = matrix_df.loc[matrix_df["listings"].idxmax()]
-    title = f"Top: {top_cell['district']} · {top_cell['segment']} ({top_cell['listings']:,})"
-    subtitle = "5-step discrete intensity across 15,032 scope listings (P4)"
+    title = "Supply by District & Property Segment"
+    legend = _legend_ramp(PALETTE_RAMP, "Low → High listing count (5-step)")
 
     base = (
         alt.Chart(_url("segment_matrix"))
@@ -285,7 +330,7 @@ def chart_segment_heatmap(
         text=alt.Text("listings:Q", format=","),
         color=alt.condition("datum.listings >= 2000", alt.value("#FFFFFF"), alt.value(INK)),
     )
-    return (rects + texts).properties(width=640, height=205), title, subtitle
+    return (rects + texts).properties(width=640, height=205), title, legend
 
 
 def chart_pro_host_lollipop(
@@ -295,11 +340,12 @@ def chart_pro_host_lollipop(
     district_sel: alt.Parameter,
 ) -> tuple[alt.LayerChart, str, str]:
     """Screen 1 Chart 5: Redundant-coded Lollipop Chart (color + size above city average; G5.11, P4)."""
-    all_rows = overview_df[overview_df["strategy_filter"] == "All"].sort_values("pro_share_pct", ascending=False)
-    city_pro = all_rows["city_pro_share_pct"].iloc[0]
-    top = all_rows.iloc[0]
-    title = f"{top['district']}: {top['pro_share_pct']:.0f}% pro (avg {city_pro:.1f}%)"
-    subtitle = f"Midnight ≥ {city_pro:.1f}% city average · grey < average (P4)"
+    title = "Professional Host Share (6+ Listings) by District"
+    legend = (
+        _legend_swatch(MIDNIGHT, "≥ city average", shape="circle")
+        + _legend_swatch(GREY_CTX, "< city average", shape="circle")
+        + _legend_swatch(STONE, "City average", shape="dashed")
+    )
 
     base = (
         alt.Chart(_url("district_overview"))
@@ -342,17 +388,19 @@ def chart_pro_host_lollipop(
         x="mean(city_pro_share_pct):Q",
         tooltip=[alt.Tooltip("mean(city_pro_share_pct):Q", title="City average (%)", format=".1f")],
     )
-    return (stems + city_rule + dots + labels).properties(width=380, height=205), title, subtitle
+    return (stems + city_rule + dots + labels).properties(width=380, height=205), title, legend
 
 
 def chart_min_nights_histogram(
     hist_df: pd.DataFrame, unknown_stay_rows: int
 ) -> tuple[alt.LayerChart, str, str]:
     """Screen 2 Chart 6 (Histogram): Minimum nights distribution with focal 31-night cliff mark (G5.9, P5)."""
-    short_tot = int(hist_df[hist_df["strategy"] == "Short-term (<31 nights)"]["listings"].sum())
-    mid_tot = int(hist_df[hist_df["strategy"] == "Mid-term (31+ nights)"]["listings"].sum())
-    title = f"31-night cliff: {short_tot:,} short vs. {mid_tot:,} mid-term"
-    subtitle = f"Scope listings with minimum_nights (excl. {unknown_stay_rows:,} unknown) (P5)"
+    title = "Minimum Stay Distribution (1–35+ Nights)"
+    legend = (
+        _legend_swatch(TANGERINE, "Short-term (<31 nights)")
+        + _legend_swatch(MIDNIGHT, "Mid-term (31+ nights)")
+        + _legend_swatch(COPPER, "31-night cliff", shape="dashed")
+    )
 
     base = alt.Chart(_url("min_nights_hist"))
     bars = base.mark_bar(width=11).encode(
@@ -366,7 +414,7 @@ def chart_min_nights_histogram(
         color=alt.Color(
             "strategy:N",
             scale=alt.Scale(domain=STRATEGY_DOMAIN[:2], range=STRATEGY_RANGE[:2]),
-            legend=alt.Legend(title=None, orient="top", direction="horizontal"),
+            legend=None,
         ),
         tooltip=[
             alt.Tooltip("bin_label:N", title="Min nights"),
@@ -378,15 +426,17 @@ def chart_min_nights_histogram(
     cliff_lbl = base.mark_text(
         align="right", dx=-6, y=14, fontSize=11, fontWeight="bold", color=COPPER
     ).encode(x=alt.datum(30.5), text=alt.value("31-night cliff →"))
-    return (bars + cliff + cliff_lbl).properties(width=520, height=175), title, subtitle
+    return (bars + cliff + cliff_lbl).properties(width=520, height=195), title, legend
 
 
 def chart_price_boxplot(box_df: pd.DataFrame) -> tuple[alt.LayerChart, str, str]:
     """Screen 2 Chart 7 (Box Plot): Symmetric paired within-district price spread (G6.4, P5)."""
-    st_med = box_df[box_df["strategy"] == "Short-term (<31 nights)"]["median"].median()
-    mt_med = box_df[box_df["strategy"] == "Mid-term (31+ nights)"]["median"].median()
-    title = f"Within-district price spread: ~{st_med:.0f} € short vs. ~{mt_med:.0f} € mid-term"
-    subtitle = "Box = IQR (25th–75th pct) · white tick = median · whiskers = 1.5×IQR (P5)"
+    title = "Nightly Price Spread by District & Strategy"
+    legend = (
+        _legend_swatch(TANGERINE, "Short-term (<31 nights)")
+        + _legend_swatch(MIDNIGHT, "Mid-term (31+ nights)")
+        + _legend_swatch(STONE, "Median (white tick) · 1.5×IQR whiskers", shape="tick")
+    )
 
     base = alt.Chart(_url("price_boxplot_stats"))
     whiskers = base.mark_rule(color=STONE, strokeWidth=1.3).encode(
@@ -403,7 +453,7 @@ def chart_price_boxplot(box_df: pd.DataFrame) -> tuple[alt.LayerChart, str, str]
         color=alt.Color(
             "strategy:N",
             scale=alt.Scale(domain=STRATEGY_DOMAIN[:2], range=STRATEGY_RANGE[:2]),
-            legend=alt.Legend(title=None, orient="top", direction="horizontal"),
+            legend=None,
         ),
         tooltip=[
             alt.Tooltip("district:N", title="District"),
@@ -420,17 +470,21 @@ def chart_price_boxplot(box_df: pd.DataFrame) -> tuple[alt.LayerChart, str, str]
         yOffset="strategy:N",
         x="median:Q",
     )
-    return (whiskers + iqr_box + med_tick).properties(width=500, height=415), title, subtitle
+    return (whiskers + iqr_box + med_tick).properties(width=500, height=430), title, legend
 
 
 def chart_licence_stacked_bar(
     lic_df: pd.DataFrame, scope_rows: int, missing_lic_rows: int
 ) -> tuple[alt.Chart, str, str]:
     """Screen 2 Chart 8 (100% Normalized Stacked Bar): Licence mix with grey missing-context bar (P6)."""
-    hut_df = lic_df[lic_df["licence_category"] == "HUT tourist licence"].groupby("district")["district_share_pct"].sum()
-    top_d, low_d = hut_df.idxmax(), hut_df.idxmin()
-    title = f"HUT share: {hut_df[top_d]:.0f}% ({top_d}) to {hut_df[low_d]:.0f}% ({low_d})"
-    subtitle = f"All {scope_rows:,} scope listings ({missing_lic_rows:,} missing visible) (P6)"
+    title = "Licence Status Mix by District"
+    legend = (
+        _legend_swatch(MIDNIGHT, "HUT licence")
+        + _legend_swatch(TANGERINE, "Exempt: seasonal")
+        + _legend_swatch(LEMON, "Exempt: hotel/other", border=STONE)
+        + _legend_swatch(MARIGOLD, "Other")
+        + _legend_swatch(STONE, "Missing / Unlisted")
+    )
 
     chart = (
         alt.Chart(_url("licence_mix"))
@@ -453,7 +507,7 @@ def chart_licence_stacked_bar(
             color=alt.Color(
                 "licence_category:N",
                 scale=alt.Scale(domain=LICENCE_ORDER, range=LICENCE_RANGE),
-                legend=alt.Legend(title=None, orient="bottom", columns=5, symbolSize=70, labelFontSize=10),
+                legend=None,
             ),
             order=alt.Order("lic_order:Q"),
             tooltip=[
@@ -463,9 +517,9 @@ def chart_licence_stacked_bar(
                 alt.Tooltip("share:Q", title="Share", format=".1%"),
             ],
         )
-        .properties(width=520, height=175)
+        .properties(width=520, height=195)
     )
-    return chart, title, subtitle
+    return chart, title, legend
 
 
 def build_charts(
@@ -479,7 +533,7 @@ def build_charts(
     items = {
         "price_bar": chart_price_by_district(tables["district_overview"], d_param, s_param, d_sel),
         "price_demand": chart_price_vs_demand(tables["district_overview"], d_param, s_param, d_sel),
-        "supply_map": chart_supply_map(tables["map_listings"], d_param, s_param, d_sel),
+        "supply_map": chart_supply_map(tables["district_pie_map"], d_param, s_param, d_sel),
         "segment_heat": chart_segment_heatmap(tables["segment_matrix"], d_param, s_param, d_sel),
         "pro_lollipop": chart_pro_host_lollipop(tables["district_overview"], d_param, s_param, d_sel),
         "min_nights_hist": chart_min_nights_histogram(tables["min_nights_hist"], unknown_stay_rows),
@@ -519,9 +573,9 @@ def render_html(
     }
     init_kpi = kpi_lookup["All|All"]
     header_fields = {}
-    for k, (t, s) in headers.items():
+    for k, (t, leg) in headers.items():
         header_fields[f"{k}_title"] = html.escape(t)
-        header_fields[f"{k}_sub"] = html.escape(s)
+        header_fields[f"{k}_leg"] = leg
 
     return PAGE_HTML.format(
         source=html.escape(DATA_SOURCE),
@@ -545,6 +599,11 @@ def build_dashboard(listings: pd.DataFrame, folder: Path) -> None:
     """Writes dashboard/data/*.json and dashboard/index.html from listings (R10)."""
     tables = build_tables(listings)
     write_tables(tables, folder / "data")
+    geo_src = Path(__file__).resolve().parent / "barcelona_districts.json"
+    if geo_src.exists():
+        (folder / "data" / "barcelona_districts.json").write_text(
+            geo_src.read_text(encoding="utf-8"), encoding="utf-8"
+        )
     scope = listings[listings["in_investment_scope"]]
     scope_rows = int(scope.shape[0])
     unknown_stay_rows = int((scope["strategy"] == "Unknown min stay").sum())
@@ -593,15 +652,15 @@ PAGE_HTML = """<!doctype html>
   .title-text h1 {{ font-size:15.5px; margin:0; font-weight:750; letter-spacing:-0.01em; color:var(--ink); line-height:1.15; }}
   .meta {{ font-size:10.5px; color:var(--muted); margin-top:2px; }}
   .view-switch {{ display:flex; flex-direction:column; gap:2px; flex-shrink:0; }}
-  .view-switch label {{ font-size:9.5px; font-weight:700; color:var(--accent); text-transform:uppercase; letter-spacing:0.04em; }}
-  .view-switch select {{ font:inherit; font-size:12px; font-weight:700; padding:4px 8px; border:2px solid var(--accent);
-                         border-radius:6px; background:#FFFCE8; color:var(--ink); cursor:pointer; }}
+  .view-switch label {{ font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; }}
+  .view-switch select {{ font:inherit; font-size:12px; font-weight:500; padding:3px 8px; border:1.5px solid #B8B4C0;
+                         border-radius:6px; background:#EAE8EE; color:var(--ink); cursor:pointer; }}
 
   .filter-card {{ padding:5px 10px; display:flex; flex-direction:column; justify-content:center; gap:2px;
-                  border:3.5px solid var(--border-control); }}
-  .filter-card label {{ font-size:10px; font-weight:700; color:var(--accent-2); text-transform:uppercase; letter-spacing:0.04em; }}
-  .filter-card select {{ font:inherit; font-size:12px; padding:3px 6px; border:1.5px solid var(--border-tab);
-                         border-radius:6px; background:#FAF7F2; color:var(--ink); cursor:pointer; }}
+                  border:3.5px solid var(--border-warm); }}
+  .filter-card label {{ font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; }}
+  .filter-card select {{ font:inherit; font-size:12px; font-weight:500; padding:3px 6px; border:1.5px solid #B8B4C0;
+                         border-radius:6px; background:#EAE8EE; color:var(--ink); cursor:pointer; }}
   .kpi-card {{ padding:5px 10px; display:flex; flex-direction:column; justify-content:center;
                border:3.5px solid var(--border-warm); }}
   .kpi-label {{ font-size:10.5px; color:var(--muted); font-weight:600; }}
@@ -621,7 +680,11 @@ PAGE_HTML = """<!doctype html>
            border:3.5px solid var(--border-warm); position:relative; min-height:0; min-width:0; }}
   .card-head {{ flex-shrink:0; margin-bottom:2px; padding-right:22px; position:relative; z-index:2; background:var(--card); }}
   .card-title {{ font-size:13px; font-weight:700; color:var(--ink); line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }}
-  .card-sub {{ font-size:10.5px; color:var(--muted); line-height:1.2; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }}
+  .card-legend {{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-size:10px; color:var(--muted); line-height:1.2; margin-top:3px; }}
+  .leg-item {{ display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }}
+  .leg-mark {{ display:inline-block; flex-shrink:0; }}
+  .leg-ramp {{ display:inline-flex; border:1px solid #C7C4CC; border-radius:2px; overflow:hidden; }}
+  .leg-step {{ width:9px; height:9px; display:inline-block; }}
 
   /* Crucial: position:absolute inset:0 + .chart-wrapper sizing guarantees SVG fits 100% inside flex slot */
   .chart-slot {{ flex:1; min-height:0; min-width:0; position:relative; overflow:hidden; }}
@@ -709,26 +772,26 @@ PAGE_HTML = """<!doctype html>
     <section id="overview">
       <div class="row2">
         <div class="card">
-          <div class="card-head"><div class="card-title">{price_bar_title}</div><div class="card-sub">{price_bar_sub}</div></div>
+          <div class="card-head"><div class="card-title">{price_bar_title}</div><div class="card-legend">{price_bar_leg}</div></div>
           <div class="chart-slot"><div id="price_bar"></div></div>
         </div>
         <div class="card">
-          <div class="card-head"><div class="card-title">{price_demand_title}</div><div class="card-sub">{price_demand_sub}</div></div>
+          <div class="card-head"><div class="card-title">{price_demand_title}</div><div class="card-legend">{price_demand_leg}</div></div>
           <div class="chart-slot"><div id="price_demand"></div></div>
         </div>
         <div class="card">
-          <div class="card-head"><div class="card-title">{supply_map_title}</div><div class="card-sub">{supply_map_sub}</div></div>
+          <div class="card-head"><div class="card-title">{supply_map_title}</div><div class="card-legend">{supply_map_leg}</div></div>
           <div class="chart-slot"><div id="supply_map"></div></div>
         </div>
       </div>
 
       <div class="row3">
         <div class="card">
-          <div class="card-head"><div class="card-title">{segment_heat_title}</div><div class="card-sub">{segment_heat_sub}</div></div>
+          <div class="card-head"><div class="card-title">{segment_heat_title}</div><div class="card-legend">{segment_heat_leg}</div></div>
           <div class="chart-slot"><div id="segment_heat"></div></div>
         </div>
         <div class="card">
-          <div class="card-head"><div class="card-title">{pro_lollipop_title}</div><div class="card-sub">{pro_lollipop_sub}</div></div>
+          <div class="card-head"><div class="card-title">{pro_lollipop_title}</div><div class="card-legend">{pro_lollipop_leg}</div></div>
           <div class="chart-slot"><div id="pro_lollipop"></div></div>
         </div>
       </div>
@@ -738,16 +801,16 @@ PAGE_HTML = """<!doctype html>
       <div class="s2-grid">
         <div class="s2-left">
           <div class="card">
-            <div class="card-head"><div class="card-title">{min_nights_hist_title}</div><div class="card-sub">{min_nights_hist_sub}</div></div>
+            <div class="card-head"><div class="card-title">{min_nights_hist_title}</div><div class="card-legend">{min_nights_hist_leg}</div></div>
             <div class="chart-slot"><div id="min_nights_hist"></div></div>
           </div>
           <div class="card">
-            <div class="card-head"><div class="card-title">{licence_stacked_title}</div><div class="card-sub">{licence_stacked_sub}</div></div>
+            <div class="card-head"><div class="card-title">{licence_stacked_title}</div><div class="card-legend">{licence_stacked_leg}</div></div>
             <div class="chart-slot"><div id="licence_stacked"></div></div>
           </div>
         </div>
         <div class="card">
-          <div class="card-head"><div class="card-title">{price_boxplot_title}</div><div class="card-sub">{price_boxplot_sub}</div></div>
+          <div class="card-head"><div class="card-title">{price_boxplot_title}</div><div class="card-legend">{price_boxplot_leg}</div></div>
           <div class="chart-slot"><div id="price_boxplot"></div></div>
         </div>
       </div>

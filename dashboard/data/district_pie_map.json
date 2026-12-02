@@ -1,0 +1,272 @@
+[
+ {
+  "district":"Ciutat Vella",
+  "strategy":"Mid-term (31+ nights)",
+  "listings":1464,
+  "total_listings":3218,
+  "share_pct":45.5,
+  "lon":2.1764,
+  "lat":41.382
+ },
+ {
+  "district":"Ciutat Vella",
+  "strategy":"Short-term (<31 nights)",
+  "listings":1386,
+  "total_listings":3218,
+  "share_pct":43.1,
+  "lon":2.1764,
+  "lat":41.382
+ },
+ {
+  "district":"Ciutat Vella",
+  "strategy":"Unknown min stay",
+  "listings":368,
+  "total_listings":3218,
+  "share_pct":11.4,
+  "lon":2.1764,
+  "lat":41.382
+ },
+ {
+  "district":"Eixample",
+  "strategy":"Mid-term (31+ nights)",
+  "listings":1553,
+  "total_listings":5753,
+  "share_pct":27.0,
+  "lon":2.1656,
+  "lat":41.3917
+ },
+ {
+  "district":"Eixample",
+  "strategy":"Short-term (<31 nights)",
+  "listings":3297,
+  "total_listings":5753,
+  "share_pct":57.3,
+  "lon":2.1656,
+  "lat":41.3917
+ },
+ {
+  "district":"Eixample",
+  "strategy":"Unknown min stay",
+  "listings":903,
+  "total_listings":5753,
+  "share_pct":15.7,
+  "lon":2.1656,
+  "lat":41.3917
+ },
+ {
+  "district":"Gràcia",
+  "strategy":"Mid-term (31+ nights)",
+  "listings":461,
+  "total_listings":1323,
+  "share_pct":34.8,
+  "lon":2.1581,
+  "lat":41.4031
+ },
+ {
+  "district":"Gràcia",
+  "strategy":"Short-term (<31 nights)",
+  "listings":697,
+  "total_listings":1323,
+  "share_pct":52.7,
+  "lon":2.1581,
+  "lat":41.4031
+ },
+ {
+  "district":"Gràcia",
+  "strategy":"Unknown min stay",
+  "listings":165,
+  "total_listings":1323,
+  "share_pct":12.5,
+  "lon":2.1581,
+  "lat":41.4031
+ },
+ {
+  "district":"Horta-Guinardó",
+  "strategy":"Mid-term (31+ nights)",
+  "listings":162,
+  "total_listings":326,
+  "share_pct":49.7,
+  "lon":2.167,
+  "lat":41.419
+ },
+ {
+  "district":"Horta-Guinardó",
+  "strategy":"Short-term (<31 nights)",
+  "listings":157,
+  "total_listings":326,
+  "share_pct":48.2,
+  "lon":2.167,
+  "lat":41.419
+ },
+ {
+  "district":"Horta-Guinardó",
+  "strategy":"Unknown min stay",
+  "listings":7,
+  "total_listings":326,
+  "share_pct":2.1,
+  "lon":2.167,
+  "lat":41.419
+ },
+ {
+  "district":"Les Corts",
+  "strategy":"Mid-term (31+ nights)",
+  "listings":107,
+  "total_listings":316,
+  "share_pct":33.9,
+  "lon":2.1322,
+  "lat":41.3854
+ },
+ {
+  "district":"Les Corts",
+  "strategy":"Short-term (<31 nights)",
+  "listings":177,
+  "total_listings":316,
+  "share_pct":56.0,
+  "lon":2.1322,
+  "lat":41.3854
+ },
+ {
+  "district":"Les Corts",
+  "strategy":"Unknown min stay",
+  "listings":32,
+  "total_listings":316,
+  "share_pct":10.1,
+  "lon":2.1322,
+  "lat":41.3854
+ },
+ {
+  "district":"Nou Barris",
+  "strategy":"Mid-term (31+ nights)",
+  "listings":56,
+  "total_listings":103,
+  "share_pct":54.4,
+  "lon":2.1758,
+  "lat":41.4349
+ },
+ {
+  "district":"Nou Barris",
+  "strategy":"Short-term (<31 nights)",
+  "listings":43,
+  "total_listings":103,
+  "share_pct":41.7,
+  "lon":2.1758,
+  "lat":41.4349
+ },
+ {
+  "district":"Nou Barris",
+  "strategy":"Unknown min stay",
+  "listings":4,
+  "total_listings":103,
+  "share_pct":3.9,
+  "lon":2.1758,
+  "lat":41.4349
+ },
+ {
+  "district":"Sant Andreu",
+  "strategy":"Mid-term (31+ nights)",
+  "listings":96,
+  "total_listings":204,
+  "share_pct":47.1,
+  "lon":2.1876,
+  "lat":41.4238
+ },
+ {
+  "district":"Sant Andreu",
+  "strategy":"Short-term (<31 nights)",
+  "listings":87,
+  "total_listings":204,
+  "share_pct":42.6,
+  "lon":2.1876,
+  "lat":41.4238
+ },
+ {
+  "district":"Sant Andreu",
+  "strategy":"Unknown min stay",
+  "listings":21,
+  "total_listings":204,
+  "share_pct":10.3,
+  "lon":2.1876,
+  "lat":41.4238
+ },
+ {
+  "district":"Sant Martí",
+  "strategy":"Mid-term (31+ nights)",
+  "listings":464,
+  "total_listings":1407,
+  "share_pct":33.0,
+  "lon":2.1984,
+  "lat":41.4046
+ },
+ {
+  "district":"Sant Martí",
+  "strategy":"Short-term (<31 nights)",
+  "listings":716,
+  "total_listings":1407,
+  "share_pct":50.9,
+  "lon":2.1984,
+  "lat":41.4046
+ },
+ {
+  "district":"Sant Martí",
+  "strategy":"Unknown min stay",
+  "listings":227,
+  "total_listings":1407,
+  "share_pct":16.1,
+  "lon":2.1984,
+  "lat":41.4046
+ },
+ {
+  "district":"Sants-Montjuïc",
+  "strategy":"Mid-term (31+ nights)",
+  "listings":400,
+  "total_listings":1464,
+  "share_pct":27.3,
+  "lon":2.1464,
+  "lat":41.3737
+ },
+ {
+  "district":"Sants-Montjuïc",
+  "strategy":"Short-term (<31 nights)",
+  "listings":895,
+  "total_listings":1464,
+  "share_pct":61.1,
+  "lon":2.1464,
+  "lat":41.3737
+ },
+ {
+  "district":"Sants-Montjuïc",
+  "strategy":"Unknown min stay",
+  "listings":169,
+  "total_listings":1464,
+  "share_pct":11.5,
+  "lon":2.1464,
+  "lat":41.3737
+ },
+ {
+  "district":"Sarrià-Sant Gervasi",
+  "strategy":"Mid-term (31+ nights)",
+  "listings":490,
+  "total_listings":918,
+  "share_pct":53.4,
+  "lon":2.1431,
+  "lat":41.4011
+ },
+ {
+  "district":"Sarrià-Sant Gervasi",
+  "strategy":"Short-term (<31 nights)",
+  "listings":280,
+  "total_listings":918,
+  "share_pct":30.5,
+  "lon":2.1431,
+  "lat":41.4011
+ },
+ {
+  "district":"Sarrià-Sant Gervasi",
+  "strategy":"Unknown min stay",
+  "listings":148,
+  "total_listings":918,
+  "share_pct":16.1,
+  "lon":2.1431,
+  "lat":41.4011
+ }
+]
