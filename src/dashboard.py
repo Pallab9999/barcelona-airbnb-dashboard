@@ -265,7 +265,7 @@ def chart_supply_map(
             sort=[alt.SortField("strategy")],
             as_=["theta1", "theta2"],
         )
-        .mark_arc(stroke="#FFFFFF", strokeWidth=1.2)
+        .mark_arc(innerRadius=0, radius2=0, stroke="#FFFFFF", strokeWidth=1.0)
         .encode(
             longitude="lon:Q",
             latitude="lat:Q",
@@ -277,18 +277,39 @@ def chart_supply_map(
                 scale=alt.Scale(domain=STRATEGY_DOMAIN, range=STRATEGY_RANGE),
                 legend=None,
             ),
-            opacity=alt.condition(district_sel, alt.value(0.92), alt.value(0.22)),
+            opacity=alt.condition(district_sel, alt.value(0.95), alt.value(0.22)),
+        )
+        .add_params(district_filter, strategy_filter, district_sel)
+    )
+
+    hover = (
+        alt.Chart(
+            alt.UrlData(DATA_URL.format(name="barcelona_districts"), format={"type": "json", "property": "features"})
+        )
+        .transform_calculate(district="datum.properties.district")
+        .transform_lookup(
+            lookup="district",
+            from_=alt.LookupData(
+                _url("district_map_summary"),
+                key="district",
+                fields=["total_listings", "short_term", "mid_term", "unknown_stay", "short_pct", "mid_pct"],
+            ),
+        )
+        .mark_geoshape(fill="transparent", stroke="transparent")
+        .encode(
             tooltip=[
                 alt.Tooltip("district:N", title="District"),
-                alt.Tooltip("strategy:N", title="Strategy"),
-                alt.Tooltip("listings:Q", title="Apartments (slice)", format=","),
-                alt.Tooltip("active_total:Q", title="Total district apartments", format=","),
-                alt.Tooltip("share:Q", title="District share", format=".1%"),
+                alt.Tooltip("total_listings:Q", title="Total apartments", format=","),
+                alt.Tooltip("short_term:Q", title="Short-term (<31n)", format=","),
+                alt.Tooltip("short_pct:Q", title="Short-term %", format=".1f"),
+                alt.Tooltip("mid_term:Q", title="Mid-term (31+n)", format=","),
+                alt.Tooltip("mid_pct:Q", title="Mid-term %", format=".1f"),
+                alt.Tooltip("unknown_stay:Q", title="Unknown min stay", format=","),
             ],
         )
         .add_params(district_filter, strategy_filter, district_sel)
     )
-    chart = (bg + pies).project(type="mercator").properties(width=390, height=265)
+    chart = (bg + pies + hover).project(type="mercator").properties(width=390, height=265)
     return chart, title, legend
 
 

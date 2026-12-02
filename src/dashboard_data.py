@@ -149,6 +149,29 @@ def district_pie_map(listings: pd.DataFrame) -> pd.DataFrame:
     return grouped.merge(centroids, left_on="district", right_index=True, how="left").reset_index(drop=True)
 
 
+def district_map_summary(listings: pd.DataFrame) -> pd.DataFrame:
+    """Wide district-level strategy totals & percentages for map polygon hover tooltips (P3, R8)."""
+    scope = listings[listings["in_investment_scope"]]
+    piv = (
+        scope.groupby(["neighbourhood_group", "strategy"], sort=True)
+        .size()
+        .unstack(fill_value=0)
+    )
+    for col in STRATEGIES_ORDER:
+        if col not in piv.columns:
+            piv[col] = 0
+    out = pd.DataFrame({
+        "district": piv.index,
+        "short_term": piv["Short-term (<31 nights)"].astype(int).values,
+        "mid_term": piv["Mid-term (31+ nights)"].astype(int).values,
+        "unknown_stay": piv["Unknown min stay"].astype(int).values,
+    })
+    out["total_listings"] = out["short_term"] + out["mid_term"] + out["unknown_stay"]
+    out["short_pct"] = (out["short_term"] / out["total_listings"] * 100).round(1)
+    out["mid_pct"] = (out["mid_term"] / out["total_listings"] * 100).round(1)
+    return out.reset_index(drop=True)
+
+
 def min_nights_hist(listings: pd.DataFrame) -> pd.DataFrame:
     """Discrete minimum_nights distribution (1–35+) proving the 31-night cliff (Screen 2, P5)."""
     sub = listings[listings["in_investment_scope"] & listings["minimum_nights"].notna()].copy()
@@ -225,6 +248,7 @@ def build_tables(listings: pd.DataFrame) -> dict[str, pd.DataFrame]:
         "segment_matrix": segment_matrix(listings),
         "map_listings": map_listings(listings),
         "district_pie_map": district_pie_map(listings),
+        "district_map_summary": district_map_summary(listings),
         "min_nights_hist": min_nights_hist(listings),
         "price_boxplot_stats": price_boxplot_stats(listings),
         "licence_mix": licence_mix(listings),

@@ -1,0 +1,92 @@
+[
+ {
+  "district":"Ciutat Vella",
+  "short_term":1386,
+  "mid_term":1464,
+  "unknown_stay":368,
+  "total_listings":3218,
+  "short_pct":43.1,
+  "mid_pct":45.5
+ },
+ {
+  "district":"Eixample",
+  "short_term":3297,
+  "mid_term":1553,
+  "unknown_stay":903,
+  "total_listings":5753,
+  "short_pct":57.3,
+  "mid_pct":27.0
+ },
+ {
+  "district":"Gràcia",
+  "short_term":697,
+  "mid_term":461,
+  "unknown_stay":165,
+  "total_listings":1323,
+  "short_pct":52.7,
+  "mid_pct":34.8
+ },
+ {
+  "district":"Horta-Guinardó",
+  "short_term":157,
+  "mid_term":162,
+  "unknown_stay":7,
+  "total_listings":326,
+  "short_pct":48.2,
+  "mid_pct":49.7
+ },
+ {
+  "district":"Les Corts",
+  "short_term":177,
+  "mid_term":107,
+  "unknown_stay":32,
+  "total_listings":316,
+  "short_pct":56.0,
+  "mid_pct":33.9
+ },
+ {
+  "district":"Nou Barris",
+  "short_term":43,
+  "mid_term":56,
+  "unknown_stay":4,
+  "total_listings":103,
+  "short_pct":41.7,
+  "mid_pct":54.4
+ },
+ {
+  "district":"Sant Andreu",
+  "short_term":87,
+  "mid_term":96,
+  "unknown_stay":21,
+  "total_listings":204,
+  "short_pct":42.6,
+  "mid_pct":47.1
+ },
+ {
+  "district":"Sant Martí",
+  "short_term":716,
+  "mid_term":464,
+  "unknown_stay":227,
+  "total_listings":1407,
+  "short_pct":50.9,
+  "mid_pct":33.0
+ },
+ {
+  "district":"Sants-Montjuïc",
+  "short_term":895,
+  "mid_term":400,
+  "unknown_stay":169,
+  "total_listings":1464,
+  "short_pct":61.1,
+  "mid_pct":27.3
+ },
+ {
+  "district":"Sarrià-Sant Gervasi",
+  "short_term":280,
+  "mid_term":490,
+  "unknown_stay":148,
+  "total_listings":918,
+  "short_pct":30.5,
+  "mid_pct":53.4
+ }
+]
