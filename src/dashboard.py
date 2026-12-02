@@ -271,7 +271,7 @@ def chart_supply_map(
             latitude="lat:Q",
             theta=alt.Theta("theta1:Q", scale=alt.Scale(domain=[0, 1], range=[0, 2 * math.pi])),
             theta2="theta2:Q",
-            radius=alt.Radius("active_total:Q", scale=alt.Scale(type="sqrt", domain=[0, 6000], range=[9, 34])),
+            radius=alt.Radius("active_total:Q", scale=alt.Scale(type="sqrt", domain=[0, 6000], range=[4, 11.5])),
             color=alt.Color(
                 "strategy:N",
                 scale=alt.Scale(domain=STRATEGY_DOMAIN, range=STRATEGY_RANGE),
@@ -288,7 +288,7 @@ def chart_supply_map(
         )
         .add_params(district_filter, strategy_filter, district_sel)
     )
-    chart = (bg + pies).project(type="mercator").properties(width=340, height=215)
+    chart = (bg + pies).project(type="mercator").properties(width=390, height=265)
     return chart, title, legend
 
 
@@ -672,8 +672,8 @@ PAGE_HTML = """<!doctype html>
   section {{ height:100%; display:flex; flex-direction:column; gap:8px; }}
   section[hidden] {{ display:none; }}
 
-  /* Screen 1: Row 2 (3 cards) | Row 3 (2 cards) */
-  .row2 {{ display:grid; grid-template-columns: 1fr 1.15fr 1fr; gap:8px; flex:1; min-height:0; }}
+  /* Screen 1: Row 2 (3 cards, wider map slot) | Row 3 (2 cards) */
+  .row2 {{ display:grid; grid-template-columns: 0.95fr 1.05fr 1.25fr; gap:8px; flex:1; min-height:0; }}
   .row3 {{ display:grid; grid-template-columns: 1.45fr 1fr; gap:8px; flex:1; min-height:0; }}
 
   .card {{ padding:6px 10px 6px; overflow:hidden; display:flex; flex-direction:column; align-items:stretch;
