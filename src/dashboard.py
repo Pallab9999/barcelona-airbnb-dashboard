@@ -36,7 +36,7 @@ INK = MIDNIGHT
 INK_2 = "#4A4458"
 GRID = "#EFECE4"
 AXIS = "#C7C4CC"
-PALETTE_RAMP = ["#FFFEE6", LEMON, MARIGOLD, TANGERINE, MIDNIGHT]
+PALETTE_RAMP = ["#FCFBF2", "#F7ECC0", MARIGOLD, TANGERINE, MIDNIGHT]
 
 STRATEGY_DOMAIN = ["Short-term (<31 nights)", "Mid-term (31+ nights)", "Unknown min stay"]
 STRATEGY_RANGE = [TANGERINE, MIDNIGHT, COPPER]
@@ -96,7 +96,7 @@ def _url(name: str) -> alt.UrlData:
 
 def _screen1_params() -> tuple[alt.Parameter, alt.Parameter, alt.Parameter]:
     """Shared interactive filter signals and district highlight selection for Screen 1."""
-    district_filter = alt.param(name="district_filter", value="All")
+    district_filter = alt.param(name="district_filter", value=["All"])
     strategy_filter = alt.param(name="strategy_filter", value="All")
     district_sel = alt.selection_point(
         name="district_sel", fields=["district"], on="click", clear="dblclick", empty=True
@@ -121,7 +121,7 @@ def chart_price_by_district(
     base = (
         alt.Chart(_url("district_overview"))
         .transform_filter("datum.strategy_filter == strategy_filter")
-        .transform_filter("district_filter == 'All' || datum.district == district_filter")
+        .transform_filter("indexof(district_filter, 'All') >= 0 || indexof(district_filter, datum.district) >= 0")
         .transform_calculate(above_med="datum.median_price >= datum.city_median_price")
     )
     bars = base.mark_bar(cornerRadiusEnd=4).encode(
@@ -166,7 +166,7 @@ def chart_price_vs_demand(
     base = (
         alt.Chart(_url("district_overview"))
         .transform_filter("datum.strategy_filter == strategy_filter")
-        .transform_filter("district_filter == 'All' || datum.district == district_filter")
+        .transform_filter("indexof(district_filter, 'All') >= 0 || indexof(district_filter, datum.district) >= 0")
         .transform_calculate(
             sweet_spot="datum.median_price >= datum.city_median_price && datum.median_reviews_12m >= datum.city_median_reviews_12m"
         )
@@ -255,7 +255,7 @@ def chart_supply_map(
 
     pies = (
         alt.Chart(_url("district_pie_map"))
-        .transform_filter("district_filter == 'All' || datum.district == district_filter")
+        .transform_filter("indexof(district_filter, 'All') >= 0 || indexof(district_filter, datum.district) >= 0")
         .transform_filter("strategy_filter == 'All' || datum.strategy == strategy_filter")
         .transform_joinaggregate(active_total="sum(listings)", groupby=["district"])
         .transform_calculate(share="datum.listings / datum.active_total")
@@ -325,7 +325,7 @@ def chart_segment_heatmap(
 
     base = (
         alt.Chart(_url("segment_matrix"))
-        .transform_filter("district_filter == 'All' || datum.district == district_filter")
+        .transform_filter("indexof(district_filter, 'All') >= 0 || indexof(district_filter, datum.district) >= 0")
         .transform_filter("strategy_filter == 'All' || datum.strategy == strategy_filter")
     )
     rects = base.mark_rect(cornerRadius=3, stroke="#FFFFFF", strokeWidth=1.5).encode(
@@ -371,7 +371,7 @@ def chart_pro_host_lollipop(
     base = (
         alt.Chart(_url("district_overview"))
         .transform_filter("datum.strategy_filter == strategy_filter")
-        .transform_filter("district_filter == 'All' || datum.district == district_filter")
+        .transform_filter("indexof(district_filter, 'All') >= 0 || indexof(district_filter, datum.district) >= 0")
         .transform_calculate(above_avg="datum.pro_share_pct >= datum.city_pro_share_pct")
     )
     stems = base.mark_bar(height=2.5).encode(
@@ -581,13 +581,17 @@ def render_html(
     missing_lic_rows: int,
 ) -> str:
     """Renders the 2-screen zero-scroll dashboard HTML (R8–R11; DESIGN.md §2–§5)."""
-    districts = ["All"] + sorted([d for d in kpi_df["district"].unique() if d != "All"])
-    district_opts = "\n".join(f'<option value="{html.escape(d)}">{html.escape(d)}</option>' for d in districts)
+    districts = sorted([d for d in kpi_df["district"].unique() if d != "All"])
+    district_checks = "\n".join(
+        f'<label class="ms-opt"><input type="checkbox" class="dist-cb" value="{html.escape(d)}" checked> {html.escape(d)}</label>'
+        for d in districts
+    )
     kpi_lookup = {
         f"{r['district']}|{r['strategy_filter']}": {
             "active_priced": int(r["active_priced_listings"]),
             "median_price": None if pd.isna(r["median_price"]) else float(r["median_price"]),
             "pro_share": None if pd.isna(r["pro_share_pct"]) else float(r["pro_share_pct"]),
+            "pro_listings": int(r["pro_listings"]),
             "total_scope": int(r["total_scope_listings"]),
         }
         for _, r in kpi_df.iterrows()
@@ -605,7 +609,7 @@ def render_html(
         scope_rows=f"{scope_rows:,}".replace(",", " "),
         unknown_stay=f"{unknown_stay_rows:,}".replace(",", " "),
         missing_lic=f"{missing_lic_rows:,}".replace(",", " "),
-        district_opts=district_opts,
+        district_checks=district_checks,
         init_active=f"{init_kpi['active_priced']:,}".replace(",", " "),
         init_price=f"{init_kpi['median_price']:.0f} €",
         init_pro=f"{init_kpi['pro_share']:.1f}%",
@@ -682,6 +686,20 @@ PAGE_HTML = """<!doctype html>
   .filter-card label {{ font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; }}
   .filter-card select {{ font:inherit; font-size:12px; font-weight:500; padding:3px 6px; border:1.5px solid #B8B4C0;
                          border-radius:6px; background:#EAE8EE; color:var(--ink); cursor:pointer; }}
+  .ms-wrap {{ position:relative; }}
+  .ms-btn {{ width:100%; display:flex; align-items:center; justify-content:space-between; gap:6px;
+             font:inherit; font-size:12px; font-weight:500; padding:3px 8px; border:1.5px solid #B8B4C0;
+             border-radius:6px; background:#EAE8EE; color:var(--ink); cursor:pointer; text-align:left; }}
+  .ms-caret {{ font-size:10px; color:var(--muted); }}
+  .ms-menu {{ position:absolute; top:calc(100% + 4px); left:0; min-width:195px; max-height:290px; overflow-y:auto;
+              background:#FFFFFF; border:2px solid var(--border-warm); border-radius:8px; padding:6px 8px;
+              box-shadow:0 8px 20px rgba(22,16,50,0.16); z-index:50; display:flex; flex-direction:column; gap:3px; }}
+  .ms-menu[hidden] {{ display:none; }}
+  .ms-opt {{ display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--ink); cursor:pointer;
+             padding:2px 3px; border-radius:4px; text-transform:none !important; letter-spacing:0 !important; font-weight:500 !important; }}
+  .ms-opt:hover {{ background:#FAF7F2; }}
+  .ms-all {{ font-weight:700 !important; }}
+  .ms-sep {{ height:1px; background:#EFECE4; margin:2px 0; }}
   .kpi-card {{ padding:5px 10px; display:flex; flex-direction:column; justify-content:center;
                border:3.5px solid var(--border-warm); }}
   .kpi-label {{ font-size:10.5px; color:var(--muted); font-weight:600; }}
@@ -744,8 +762,18 @@ PAGE_HTML = """<!doctype html>
     </div>
 
     <div class="filter-card s1-only">
-      <label for="district-select">District</label>
-      <select id="district-select">{district_opts}</select>
+      <label for="district-btn">Districts</label>
+      <div class="ms-wrap" id="district-select">
+        <button type="button" class="ms-btn" id="district-btn" aria-expanded="false">
+          <span id="district-label">All districts</span>
+          <span class="ms-caret">▾</span>
+        </button>
+        <div class="ms-menu" id="district-menu" hidden>
+          <label class="ms-opt ms-all"><input type="checkbox" id="dist-all" checked> All districts</label>
+          <div class="ms-sep"></div>
+          {district_checks}
+        </div>
+      </div>
     </div>
     <div class="filter-card s1-only">
       <label for="strategy-select">Rental Strategy</label>
@@ -866,16 +894,62 @@ function formatSpace(n) {{
   return n == null ? "—" : Math.round(n).toString().replace(/\\B(?=(\\d{{3}})+(?!\\d))/g, " ");
 }}
 
+function getSelectedDistricts() {{
+  const cbs = Array.from(document.querySelectorAll(".dist-cb"));
+  const checked = cbs.filter(cb => cb.checked).map(cb => cb.value);
+  return {{ allCount: cbs.length, checked }};
+}}
+
 function applyFilters() {{
-  const d = document.getElementById("district-select").value;
+  const {{ allCount, checked }} = getSelectedDistricts();
   const s = document.getElementById("strategy-select").value;
-  const row = kpiLookup[d + "|" + s];
-  document.getElementById("kpi-active").textContent = row ? formatSpace(row.active_priced) : "—";
-  document.getElementById("kpi-price").textContent = (row && row.median_price != null) ? Math.round(row.median_price) + " €" : "—";
-  document.getElementById("kpi-pro").textContent = (row && row.pro_share != null) ? row.pro_share.toFixed(1) + "%" : "—";
+  const distAllCb = document.getElementById("dist-all");
+  const labelEl = document.getElementById("district-label");
+
+  let dParam;
+  let kpiRow = null;
+  if (checked.length === allCount) {{
+    distAllCb.checked = true;
+    labelEl.textContent = "All districts";
+    dParam = ["All"];
+    kpiRow = kpiLookup["All|" + s];
+  }} else if (checked.length === 0) {{
+    distAllCb.checked = false;
+    labelEl.textContent = "None selected";
+    dParam = [];
+  }} else {{
+    distAllCb.checked = false;
+    labelEl.textContent = checked.length === 1 ? checked[0] : checked.length + " districts";
+    dParam = checked;
+    if (checked.length === 1) {{
+      kpiRow = kpiLookup[checked[0] + "|" + s];
+    }} else {{
+      let activeSum = 0, proSum = 0, scopeSum = 0, priceWeighted = 0, priceWeight = 0;
+      for (const d of checked) {{
+        const r = kpiLookup[d + "|" + s];
+        if (!r) continue;
+        activeSum += r.active_priced || 0;
+        proSum += r.pro_listings || 0;
+        scopeSum += r.total_scope || 0;
+        if (r.median_price != null && r.active_priced > 0) {{
+          priceWeighted += r.median_price * r.active_priced;
+          priceWeight += r.active_priced;
+        }}
+      }}
+      kpiRow = {{
+        active_priced: activeSum,
+        median_price: priceWeight > 0 ? priceWeighted / priceWeight : null,
+        pro_share: scopeSum > 0 ? (proSum / scopeSum) * 100 : null,
+      }};
+    }}
+  }}
+
+  document.getElementById("kpi-active").textContent = kpiRow ? formatSpace(kpiRow.active_priced) : "—";
+  document.getElementById("kpi-price").textContent = (kpiRow && kpiRow.median_price != null) ? Math.round(kpiRow.median_price) + " €" : "—";
+  document.getElementById("kpi-pro").textContent = (kpiRow && kpiRow.pro_share != null) ? kpiRow.pro_share.toFixed(1) + "%" : "—";
 
   for (const view of Object.values(screen1Views)) {{
-    view.signal("district_filter", d).signal("strategy_filter", s).runAsync();
+    view.signal("district_filter", dParam).signal("strategy_filter", s).runAsync();
   }}
 }}
 
@@ -889,12 +963,35 @@ function switchScreen(screenId) {{
   window.dispatchEvent(new Event("resize"));
 }}
 
-document.getElementById("district-select").addEventListener("change", applyFilters);
+const distBtn = document.getElementById("district-btn");
+const distMenu = document.getElementById("district-menu");
+distBtn.addEventListener("click", e => {{
+  e.stopPropagation();
+  const next = !distMenu.hidden;
+  distMenu.hidden = next;
+  distBtn.setAttribute("aria-expanded", String(!next));
+}});
+document.addEventListener("click", e => {{
+  if (!document.getElementById("district-select").contains(e.target)) {{
+    distMenu.hidden = true;
+    distBtn.setAttribute("aria-expanded", "false");
+  }}
+}});
+document.getElementById("dist-all").addEventListener("change", e => {{
+  document.querySelectorAll(".dist-cb").forEach(cb => cb.checked = e.target.checked);
+  applyFilters();
+}});
+document.querySelectorAll(".dist-cb").forEach(cb => cb.addEventListener("change", applyFilters));
 document.getElementById("strategy-select").addEventListener("change", applyFilters);
 document.getElementById("screen-select").addEventListener("change", e => switchScreen(e.target.value));
 
 const params = new URLSearchParams(location.search);
-if (params.has("district")) document.getElementById("district-select").value = params.get("district");
+if (params.has("district")) {{
+  const wanted = new Set(params.get("district").split(",").map(x => x.trim()));
+  if (!wanted.has("All")) {{
+    document.querySelectorAll(".dist-cb").forEach(cb => cb.checked = wanted.has(cb.value));
+  }}
+}}
 if (params.has("strategy")) document.getElementById("strategy-select").value = params.get("strategy");
 if (params.has("district") || params.has("strategy")) {{
   setTimeout(applyFilters, 600);

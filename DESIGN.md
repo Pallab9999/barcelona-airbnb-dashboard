@@ -33,7 +33,7 @@ The same formats apply consistently to KPI tiles, chart titles, axes, direct lab
   - **Palette anchors:** Deep Midnight `#161032`, Lemon `#FAFF81`, Marigold `#FFC53A`, Burnt Tangerine `#E06D06`, Deep Copper `#B26700`, paired with neutral grey `#C7C4CC` / `#9A96A1` for context.
   - **Strategy / Primary:** Short-term (`<31` nights) & primary focal highlights = Burnt Tangerine `#E06D06`; Mid-term (`31+` nights) = Deep Midnight `#161032` (high luminance/hue contrast); Unknown min stay = Deep Copper `#B26700`.
   - **Competition / Licences:** `HUT tourist licence` & Pro-host alert = Deep Midnight `#161032`; `Exempt: seasonal` = Burnt Tangerine `#E06D06`; `Exempt: hotel/other` = Lemon `#FAFF81`; `Other registration` = Marigold `#FFC53A`; `Missing / Unlisted` = Neutral Grey `#9A96A1`.
-  - **Magnitude (Heatmap Matrix):** 5-step quantized ramp `#FFFEE6` → `#FAFF81` → `#FFC53A` → `#E06D06` → `#161032`.
+  - **Magnitude (Heatmap Matrix):** 5-step quantized ramp `#FCFBF2` → `#F7ECC0` (soft pastel yellow, avoiding harsh highlight glare) → `#FFC53A` → `#E06D06` → `#161032`.
   - **Reference / Baseline:** Dashed neutral grey `#6D6978` rule with direct text label.
 - **Marks & Baselines:**
   - Bar and histogram axes start strictly at zero (`0`).
@@ -151,7 +151,7 @@ Both screens share a compact top navigation header (`Barcelona Airbnb Investment
 
 | Grid slot | Element | Chart Type (**What**) | Perceptual Rationale (**Why**) | Usage & Question (**How**) |
 | --- | --- | --- | --- | --- |
-| **Row 1 Left** | Global controls | **2 Dropdown Filters**: `District` (`All` + 10 districts), `Strategy` (`All`, `Short-term (<31 nights)`, `Mid-term (31+ nights)`) | Minimal persistent controls without wasting vertical space | Slices all Screen 1 KPIs and charts simultaneously |
+| **Row 1 Left** | Global controls | **2 Filters**: `Districts` (multi-select checkbox dropdown: `All districts` + 10 districts for side-by-side comparison), `Rental Strategy` (`All`, `Short-term (<31 nights)`, `Mid-term (31+ nights)`) | Minimal persistent controls without wasting vertical space | Slices all Screen 1 KPIs and charts simultaneously |
 | **Row 1 Right** | Headline numbers | **3 KPI Cards**: `Active Scope Listings`, `Median Price (€/night)`, `Professional Host % (6+)` | Pre-attentive orientation before scanning charts | Establishes scale, price benchmark, and competitive dominance |
 | **Row 2 Left** | Price ranking | **1. Sorted Horizontal Bar Chart** (`Median €/night` by District + dashed city median rule) | Position/length on a common zero baseline = highest perceptual accuracy; horizontal accommodates Catalan names | Answers **P1**: identifies top-pricing districts at a glance |
 | **Row 2 Mid** | Price vs. demand | **2. Bubble Scatter Plot** (`Median €/night` vs. `Median 12m Reviews` by District, bubble size = active listings + quadrant median lines) | Encodes two continuous variables simultaneously to expose high-price / low-demand traps | Answers **P2**: spots upper-right sweet-spot districts |
