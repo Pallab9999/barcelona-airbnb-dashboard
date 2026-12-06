@@ -28,8 +28,7 @@ python scripts/traceability.py  # verifies every CA1..CA6 criterion in SPECS.md 
 
 ## Use of AI (Human-in-the-Loop Disclosure)
 
-<!-- Review and customize this statement to reflect your exact workflow before submitting: -->
-An AI assistant (Antigravity) was used to audit the initial rejected notebook, refactor the project into the course's spec-driven template, implement the modular Python pipeline (`src/`), write unit/acceptance tests, and generate the Vega-Altair specifications. Every structural choice — keeping all `15,236` records instead of dropping 54% via `dropna()`, choosing the 5 Screen 1 charts + 3 non-overlapping Screen 2 charts, enforcing a zero-scroll 1-frame viewport per screen, and defining the `Missing / Unlisted` and `Unknown min stay` rules — was decided, reviewed, and approved step by step by the team in `SPECS.md`, `DESIGN.md`, and `TASKS.md`.
+All analytical questions, chart choices, and design decisions were driven by the team and grounded in our own lived experience — for example, the lower-left segment matrix comparing entire-home vs. private-room and short-term vs. mid-term supply came directly from living long-term in a rented private room in Barcelona, showing that districts like **Sarrià-Sant Gervasi** (where short-term entire-home indicators are low, yet private mid-term room supply is high at `302` listings) are not out of choice for renting, but offer a different investment opportunity. An AI assistant (Antigravity) was used strictly as an implementation aid within the professor's spec-driven template (`SPECS.md`, `DESIGN.md`, `ARCHITECTURE.md`, `TASKS.md`) to refactor the initial notebook, implement the modular Python pipeline (`src/`), write unit/acceptance tests, and generate the Vega-Altair specifications under our step-by-step review.
 
 ## Summary for Carles Puig (Investment Analyst Memo)
 
