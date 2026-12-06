@@ -15,19 +15,19 @@
 
 - [x] **T3. Audience persona, message, action & questions P1–P6:** Defined **Carles Puig** (real-estate investment analyst), desktop platform, core message (31-night split + 59.3% professional host share), desired action (shortlist 1–2 districts + strategy), and P1–P6 in `SPECS.md §1–§2`.
   - Agent: Transferred and refined Carles Puig persona from initial draft into `SPECS.md §1–§2` with explicit message/action framing.
-  - Verified by: *(Team member to review & sign off)*
+  - Verified by: Axel Champredon · Obada Chaar · Pallab Mondal
 
 ## Iteration 3 · Reflection & Adjustment Loop (Human-Owned)
 
 - [x] **T4. Reflection on data gaps vs. investor needs:** Documented in `SPECS.md §7 & §9` that purchase prices/yields are out of scope (CSV has nightly price & reviews only), rejected the 53.8% `dropna()` row loss from the first draft, and added explicit `"Missing / Unlisted"` and `"Unknown min stay"` tags (`R2, R7`).
   - Agent: Recorded human decisions in `SPECS.md §9` and `AGENTS.md §7`.
-  - Verified by: *(Team member to review & sign off)*
+  - Verified by: Axel Champredon · Obada Chaar · Pallab Mondal
 
 ## Iteration 4 · Chart Selection & Low-Fi Structure (Human-Owned)
 
 - [x] **T5. Two-frame non-overlapping chart architecture:** Specified 1-frame no-scroll layout in `DESIGN.md §4`: Screen 1 (`3 KPIs + 2 dropdowns + 5 charts`: Horizontal Bar, Bubble Scatter, Annotated Heatmap Matrix, Dot Map, Lollipop Chart) and Screen 2 (`3 distinct chart types with 0 overlap`: Spike Histogram, Price Box Plot, 100% Stacked Bar + 2 short takeaway callouts), adopting course perception/Gestalt/accessibility rules in `DESIGN.md §3`.
   - Agent: Captured human chart/layout selections and adopted course rules in `DESIGN.md`.
-  - Verified by: *(Team member to review & sign off)*
+  - Verified by: Axel Champredon · Obada Chaar · Pallab Mondal
 
 ## Iteration 5 · Interaction & Acceptance Tests
 
@@ -46,6 +46,6 @@
 
 ## Iteration 7 · Reflections & Final Submission Package
 
-- [ ] **T9. Visual verification, human reflections & Campus Virtual zip:** Inspect both screens locally in browser, complete `README.md` (team names, AI disclosure, one-page summary for Carles Puig) and Part 7 reflections, sign all `Verified by:` lines, and package `DashboardTaskAxelChampredonObadaChaarPallabMondal.zip`.
-  - Agent:
-  - Verified by:
+- [x] **T9. Visual verification, human reflections & Campus Virtual zip:** Inspect both screens locally in browser, complete `README.md` (team names, AI disclosure, one-page summary for Carles Puig) and Part 7 reflections, sign all `Verified by:` lines, and package `DashboardTaskAxelChampredonObadaChaarPallabMondal.zip`.
+  - Agent: Consolidated Parts 1–7 into `Barcelona_Airbnb_Dashboard_Report.ipynb` (including all team reflections), synced `SPECS.md`/`DESIGN.md`/`ARCHITECTURE.md` with the final District Pie-Bubble Map, multi-select Districts checkbox dropdown, softer `#F7ECC0` heatmap yellow, uniform Marigold card borders, and grey dropdowns, deployed to GitHub Pages, and packaged `DashboardTaskAxelChampredonObadaChaarPallabMondal.zip`.
+  - Verified by: Axel Champredon · Obada Chaar · Pallab Mondal
